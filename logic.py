@@ -1,5 +1,4 @@
-```python
-"""
+
 Core logic for Rokto Setu: blood donor finder for Bangladesh.
 """
 
