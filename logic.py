@@ -116,7 +116,7 @@ def parse_date(text: str):
 
 
 def hash_deletion_password(password):
-    """Validate and securely hash a donor's deletion password."""
+    # Validate and securely hash a donor's deletion password.
 
     password = password or ""
 
