@@ -122,7 +122,7 @@ def hash_deletion_password(password):
 
     if len(password) < 8:
         raise ValueError(
-            "Your deletion password must be at least 8 characters long."
+            Your deletion password must be at least 8 characters long.
         )
 
     return generate_password_hash(password)
