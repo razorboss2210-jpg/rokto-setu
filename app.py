@@ -1,5 +1,4 @@
 
-
 from flask import Flask, render_template, request, redirect, url_for, flash
 import logic
 import os
@@ -27,18 +26,15 @@ def home():
         donors = logic.all_donors(conn)
     finally:
         conn.close()
-
     return render_template("index.html", donors=donors)
 
 
 @app.route("/find", methods=["GET", "POST"])
 def find():
     results = []
-
     if request.method == "POST":
         blood_needed = request.form.get("blood_group") or None
         district = request.form.get("district") or None
-
         if blood_needed:
             conn = get_connection()
             try:
@@ -51,7 +47,6 @@ def find():
                 )
             finally:
                 conn.close()
-
     return render_template(
         "find.html",
         results=results,
@@ -72,7 +67,6 @@ def register():
                     phone=request.form["phone"],
                     blood_group=request.form["blood_group"],
                     gender=request.form["gender"],
-                    division=request.form["division"],
                     district=request.form["district"],
                     last_donation=request.form.get("last_donation") or None
                 )
@@ -81,7 +75,6 @@ def register():
 
             flash("Your donor registration was successful!", "success")
             return redirect(url_for("home"))
-
         except Exception as error:
             flash(f"Registration failed: {error}", "danger")
 
@@ -99,7 +92,6 @@ def donors():
         all_donors = logic.all_donors(conn)
     finally:
         conn.close()
-
     return render_template(
         "donors.html",
         donors=all_donors,
@@ -115,3 +107,4 @@ def centres():
 
 if __name__ == "__main__":
     app.run(debug=False, port=5001)
+
