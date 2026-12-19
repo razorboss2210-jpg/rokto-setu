@@ -29,6 +29,7 @@ body {
 }
 a {text-decoration:none;color:inherit;}
 button,input,select {font-family:inherit;}
+
 .navbar {
     height:76px;
     padding:0 7%;
@@ -309,6 +310,25 @@ select option {background:var(--surface);}
     font-weight:800;
     letter-spacing:.5px;
 }
+
+/* CONTACT DONOR BUTTON */
+.contact-btn {
+    display:block;
+    text-align:center;
+    margin-top:15px;
+    padding:12px;
+    background:var(--red);
+    color:white;
+    border-radius:9px;
+    font-size:11px;
+    font-weight:800;
+    transition:.2s;
+}
+.contact-btn:hover {
+    background:#d92f40;
+    transform:translateY(-2px);
+}
+
 .empty-state {
     padding:55px 20px;
     text-align:center;
@@ -363,9 +383,7 @@ body.light-mode .navbar {background:rgba(245,247,251,.94);}
 body.light-mode .footer {background:#e9edf5;}
 
 /* ANIMATION */
-.fade-in {
-    animation:fadeIn .7s ease both;
-}
+.fade-in {animation:fadeIn .7s ease both;}
 @keyframes fadeIn {
     from {opacity:0;transform:translateY(18px);}
     to {opacity:1;transform:translateY(0);}
@@ -440,7 +458,6 @@ body.light-mode .footer {background:#e9edf5;}
 <main class="main">
     <div class="search-layout">
 
-        <!-- SEARCH FILTERS -->
         <aside class="panel fade-in">
             <h2 class="panel-heading">Search donors</h2>
             <p class="panel-subtitle">Choose your search requirements below.</p>
@@ -488,7 +505,6 @@ body.light-mode .footer {background:#e9edf5;}
             </form>
         </aside>
 
-        <!-- SEARCH RESULTS -->
         <section class="results-area fade-in">
             <div class="results-heading">
                 <div>
@@ -533,6 +549,13 @@ body.light-mode .footer {background:#e9edf5;}
                     </p>
 
                     <span class="donor-status">● REGISTERED PROFILE</span>
+
+                    {% if donor.phone and donor.share_phone %}
+                    <a class="contact-btn" href="tel:{{ donor.phone }}">
+                        ☎ CONTACT DONOR
+                    </a>
+                    {% endif %}
+
                 </article>
                 {% else %}
                 <div class="empty-state" id="empty-state">
@@ -555,9 +578,10 @@ body.light-mode .footer {background:#e9edf5;}
 
             <div class="notice">
                 <strong>Important:</strong> A registered profile does not guarantee
-                current donor availability or medical suitability. Always contact
-                the donor directly with consent and confirm eligibility and
-                compatibility through qualified medical professionals.
+                current donor availability or medical suitability. Phone numbers
+                are only displayed when donors have explicitly agreed to share them.
+                Always verify availability and eligibility through qualified
+                medical professionals.
             </div>
         </section>
     </div>
@@ -648,10 +672,7 @@ sortSelect.addEventListener("change", () => {
     const cards = [...donorGrid.querySelectorAll(".donor-card")];
     const key = sortSelect.value;
 
-    cards.sort((a,b) => {
-        return a.dataset[key].localeCompare(b.dataset[key]);
-    });
-
+    cards.sort((a,b) => a.dataset[key].localeCompare(b.dataset[key]));
     cards.forEach(card => donorGrid.appendChild(card));
     updateResults();
 });
