@@ -1,4 +1,4 @@
-
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -283,6 +283,7 @@ input::placeholder {color:var(--muted);}
 .details {
     border-top:1px solid var(--border);
     padding-top:15px;
+    margin-top:12px;
     display:flex;
     justify-content:space-between;
     gap:10px;
@@ -292,6 +293,17 @@ input::placeholder {color:var(--muted);}
 
 .details strong {
     color:var(--text);
+    text-align:right;
+    overflow-wrap:anywhere;
+}
+
+.contact-link {
+    color:var(--red);
+    text-decoration:none;
+}
+
+.contact-link:hover {
+    text-decoration:underline;
 }
 
 .empty {
@@ -475,6 +487,18 @@ footer {
                     <strong>{{ donor.district }}</strong>
                 </div>
 
+                {% if donor.phone and donor.share_phone %}
+                <div class="details">
+                    <span>Phone</span>
+                    <strong>
+                        <a class="contact-link"
+                           href="tel:{{ donor.phone }}">
+                            {{ donor.phone }}
+                        </a>
+                    </strong>
+                </div>
+                {% endif %}
+
             </article>
             {% endfor %}
 
@@ -486,10 +510,12 @@ footer {
         </div>
 
         <div class="notice">
-            <strong>Important:</strong> A registered profile does not guarantee
-            that a donor is currently available or medically eligible.
-            Always confirm availability directly and consult healthcare
-            professionals when arranging a donation.
+            <strong>Important:</strong> Phone numbers are displayed only
+            when donors have explicitly agreed to share them.
+            A registered profile does not guarantee that a donor is
+            currently available or medically eligible. Always confirm
+            availability and consult healthcare professionals when
+            arranging a donation.
         </div>
 
     </section>
@@ -593,3 +619,4 @@ filterDonors();
 
 </body>
 </html>
+```
