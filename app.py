@@ -1,0 +1,117 @@
+
+
+from flask import Flask, render_template, request, redirect, url_for, flash
+import logic
+import os
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+app = Flask(
+    __name__,
+    template_folder=os.path.join(BASE_DIR, "templates"),
+    static_folder=os.path.join(BASE_DIR, "static"),
+    static_url_path="/static"
+)
+
+app.secret_key = os.environ.get("SECRET_KEY", "development-only-key")
+
+
+def get_connection():
+    return logic.connect()
+
+
+@app.route("/")
+def home():
+    conn = get_connection()
+    try:
+        donors = logic.all_donors(conn)
+    finally:
+        conn.close()
+
+    return render_template("index.html", donors=donors)
+
+
+@app.route("/find", methods=["GET", "POST"])
+def find():
+    results = []
+
+    if request.method == "POST":
+        blood_needed = request.form.get("blood_group") or None
+        district = request.form.get("district") or None
+
+        if blood_needed:
+            conn = get_connection()
+            try:
+                results = logic.find_donors(
+                    conn,
+                    blood_needed=blood_needed,
+                    district=district,
+                    exact_only=False,
+                    include_ineligible=False
+                )
+            finally:
+                conn.close()
+
+    return render_template(
+        "find.html",
+        results=results,
+        blood_groups=logic.BLOOD_GROUPS,
+        divisions=logic.DIVISIONS
+    )
+
+
+@app.route("/register", methods=["GET", "POST"])
+def register():
+    if request.method == "POST":
+        try:
+            conn = get_connection()
+            try:
+                logic.add_donor(
+                    conn,
+                    name=request.form["name"],
+                    phone=request.form["phone"],
+                    blood_group=request.form["blood_group"],
+                    gender=request.form["gender"],
+                    division=request.form["division"],
+                    district=request.form["district"],
+                    last_donation=request.form.get("last_donation") or None
+                )
+            finally:
+                conn.close()
+
+            flash("Your donor registration was successful!", "success")
+            return redirect(url_for("home"))
+
+        except Exception as error:
+            flash(f"Registration failed: {error}", "danger")
+
+    return render_template(
+        "register.html",
+        blood_groups=logic.BLOOD_GROUPS,
+        divisions=logic.DIVISIONS
+    )
+
+
+@app.route("/donors")
+def donors():
+    conn = get_connection()
+    try:
+        all_donors = logic.all_donors(conn)
+    finally:
+        conn.close()
+
+    return render_template(
+        "donors.html",
+        donors=all_donors,
+        blood_groups=logic.BLOOD_GROUPS,
+        divisions={}
+    )
+
+
+@app.route("/centres")
+def centres():
+    return render_template("centres.html")
+
+
+if __name__ == "__main__":
+    app.run(debug=False, port=5001)

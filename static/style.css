@@ -1,0 +1,80 @@
+/* ==============================
+   ROKTO SETU — DARK MODE
+============================== */
+
+body.dark-mode {
+    background: #111827 !important;
+    color: #f3f4f6 !important;
+}
+
+body.dark-mode .navbar,
+body.dark-mode nav {
+    background: #1f2937 !important;
+    border-color: #374151 !important;
+}
+
+body.dark-mode section,
+body.dark-mode .card,
+body.dark-mode .search-panel,
+body.dark-mode .modern-donor-card,
+body.dark-mode .feature-card,
+body.dark-mode .stat-card,
+body.dark-mode .form-container {
+    background: #1f2937 !important;
+    color: #f3f4f6 !important;
+    border-color: #374151 !important;
+}
+
+body.dark-mode h1,
+body.dark-mode h2,
+body.dark-mode h3,
+body.dark-mode p,
+body.dark-mode label,
+body.dark-mode span {
+    color: #f3f4f6;
+}
+
+body.dark-mode input,
+body.dark-mode select,
+body.dark-mode textarea {
+    background: #111827 !important;
+    color: #f9fafb !important;
+    border-color: #4b5563 !important;
+}
+
+body.dark-mode input::placeholder {
+    color: #9ca3af;
+}
+
+body.dark-mode footer {
+    background: #0b1120 !important;
+    color: #f3f4f6 !important;
+}
+
+body.dark-mode a {
+    color: #ff7b86;
+}
+
+#theme-toggle {
+    background: #e63946;
+    color: white;
+    border: none;
+    border-radius: 25px;
+    padding: 10px 16px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: 0.2s ease;
+}
+
+#theme-toggle:hover {
+    transform: translateY(-2px);
+    opacity: 0.9;
+}
+    }
+}
+
+}
+
+}
+
+}

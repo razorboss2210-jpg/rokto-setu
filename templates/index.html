@@ -1,0 +1,1298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+    <meta name="theme-color" content="#080d18">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+
+    <!-- Your existing code continues below -->
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rokto Setu | Connecting Lives</title>
+    <meta name="description" content="Rokto Setu connects blood donors with people in need across Bangladesh. Learn about blood donation and become part of the community.">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #080d18;
+            --surface: #101a2b;
+            --surface2: #142238;
+            --text: #f3f6fc;
+            --muted: #9ba9bd;
+            --red: #ff405b;
+            --red2: #ff6479;
+            --border: rgba(255,255,255,.09);
+            --glow: rgba(255,64,91,.2);
+        }
+
+        body.light {
+            --bg: #f4f7fc;
+            --surface: #ffffff;
+            --surface2: #edf1f8;
+            --text: #152033;
+            --muted: #65748b;
+            --border: rgba(20,32,51,.12);
+            --glow: rgba(255,64,91,.12);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            overflow-x: hidden;
+            transition: background .3s, color .3s;
+        }
+
+        a { color: inherit; text-decoration: none; }
+
+        button { font: inherit; }
+
+        .container {
+            width: min(1160px, 90%);
+            margin: auto;
+        }
+
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: color-mix(in srgb, var(--bg) 88%, transparent);
+            backdrop-filter: blur(18px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .nav-inner {
+            min-height: 76px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .logo {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 23px;
+            font-weight: 700;
+            letter-spacing: -1px;
+        }
+
+        .logo span { color: var(--red); }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 27px;
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .nav-links a:hover { color: var(--red); }
+
+        .nav-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .theme-btn, .menu-btn {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text);
+            border-radius: 12px;
+            padding: 10px 13px;
+            cursor: pointer;
+        }
+
+        .menu-btn { display: none; }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            border-radius: 12px;
+            padding: 13px 21px;
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+            transition: .25s;
+        }
+
+        .btn-primary {
+            color: white;
+            background: linear-gradient(135deg, var(--red), #e91e43);
+            box-shadow: 0 8px 30px var(--glow);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px var(--glow);
+        }
+
+        .btn-secondary {
+            color: var(--text);
+            background: var(--surface);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover { border-color: var(--red); }
+
+        .hero {
+            min-height: 650px;
+            display: grid;
+            grid-template-columns: 1.05fr .95fr;
+            align-items: center;
+            gap: 50px;
+            padding: 85px 0;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            color: var(--red2);
+            background: var(--glow);
+            border: 1px solid rgba(255,64,91,.25);
+            padding: 9px 14px;
+            border-radius: 30px;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1.3px;
+            text-transform: uppercase;
+        }
+
+        .pulse {
+            width: 8px;
+            height: 8px;
+            background: var(--red);
+            border-radius: 50%;
+            box-shadow: 0 0 12px var(--red);
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            50% { opacity: .35; transform: scale(.7); }
+        }
+
+        h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
+
+        .hero h1 {
+            font-size: clamp(45px, 6vw, 76px);
+            line-height: 1.04;
+            letter-spacing: -3px;
+            margin: 25px 0;
+        }
+
+        .gradient-text {
+            background: linear-gradient(90deg, #ff405b, #ff8b75);
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+
+        .hero p {
+            color: var(--muted);
+            line-height: 1.9;
+            max-width: 520px;
+            font-size: 15px;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 13px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .hero-visual {
+            min-height: 430px;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .orb {
+            width: 310px;
+            height: 310px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 30%, #ff8a9b, #fa244b 45%, #80122d 75%);
+            box-shadow: 0 0 90px rgba(255,40,80,.3), inset -20px -25px 50px rgba(70,0,20,.45);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 110px;
+            animation: float 5s ease-in-out infinite;
+            position: relative;
+            z-index: 2;
+        }
+
+        .orb::before {
+            content: "";
+            position: absolute;
+            inset: -28px;
+            border: 1px solid rgba(255,80,110,.35);
+            border-radius: 50%;
+            animation: rotate 15s linear infinite;
+        }
+
+        .orb::after {
+            content: "";
+            position: absolute;
+            inset: -55px;
+            border: 1px dashed rgba(255,80,110,.2);
+            border-radius: 50%;
+            animation: rotate 25s linear infinite reverse;
+        }
+
+        @keyframes float {
+            50% { transform: translateY(-17px); }
+        }
+
+        @keyframes rotate {
+            to { transform: rotate(360deg); }
+        }
+
+        .floating-card {
+            position: absolute;
+            z-index: 3;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 15px 18px;
+            border-radius: 15px;
+            box-shadow: 0 15px 45px rgba(0,0,0,.2);
+            font-size: 12px;
+            animation: float 5s ease-in-out infinite;
+        }
+
+        .floating-card strong {
+            display: block;
+            font-size: 17px;
+            margin-bottom: 3px;
+        }
+
+        .floating-one { top: 45px; right: 0; }
+        .floating-two { bottom: 45px; left: 0; animation-delay: 1s; }
+
+        section { padding: 95px 0; }
+
+        .section-heading {
+            text-align: center;
+            max-width: 700px;
+            margin: 0 auto 48px;
+        }
+
+        .section-heading h2 {
+            font-size: clamp(30px, 4vw, 45px);
+            letter-spacing: -1.5px;
+            margin: 15px 0;
+        }
+
+        .section-heading p {
+            color: var(--muted);
+            line-height: 1.8;
+            font-size: 14px;
+        }
+
+        .section-label {
+            color: var(--red);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-top: 35px;
+        }
+
+        .stat-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 25px;
+            border-radius: 18px;
+            text-align: center;
+        }
+
+        .stat-card strong {
+            display: block;
+            color: var(--red);
+            font-family: 'Space Grotesk';
+            font-size: 32px;
+            margin-bottom: 5px;
+        }
+
+        .stat-card span {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .knowledge-section { background: var(--surface); }
+
+        .components-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 17px;
+        }
+
+        .component-card {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 25px 20px;
+            cursor: pointer;
+            transition: .3s;
+            min-height: 215px;
+        }
+
+        .component-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--red);
+            box-shadow: 0 15px 40px var(--glow);
+        }
+
+        .component-icon {
+            width: 48px;
+            height: 48px;
+            display: grid;
+            place-items: center;
+            border-radius: 14px;
+            background: var(--glow);
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+
+        .component-card h3 { font-size: 17px; margin-bottom: 10px; }
+
+        .component-card p {
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        .component-detail {
+            display: none;
+            margin-top: 20px;
+            padding: 22px;
+            border: 1px solid rgba(255,64,91,.3);
+            border-radius: 15px;
+            background: var(--glow);
+            line-height: 1.8;
+            font-size: 13px;
+        }
+
+        .component-detail.show { display: block; }
+
+        .explorer {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 35px;
+            box-shadow: 0 20px 70px rgba(0,0,0,.12);
+        }
+
+        .blood-buttons {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 10px;
+            margin: 25px 0;
+        }
+
+        .blood-btn {
+            padding: 17px 5px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Space Grotesk';
+            font-weight: 700;
+            font-size: 17px;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .blood-btn:hover, .blood-btn.active {
+            background: var(--red);
+            color: white;
+            border-color: var(--red);
+            box-shadow: 0 5px 25px var(--glow);
+        }
+
+        .blood-result {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 17px;
+            padding: 25px;
+            display: grid;
+            grid-template-columns: 130px 1fr;
+            gap: 25px;
+            align-items: center;
+        }
+
+        .blood-type-large {
+            width: 115px;
+            height: 115px;
+            border-radius: 22px;
+            background: var(--glow);
+            border: 1px solid rgba(255,64,91,.3);
+            display: grid;
+            place-items: center;
+            color: var(--red);
+            font-family: 'Space Grotesk';
+            font-size: 35px;
+            font-weight: 700;
+        }
+
+        .blood-result h3 { font-size: 23px; margin-bottom: 10px; }
+
+        .blood-result p {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.8;
+        }
+
+        .compatibility {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 15px;
+        }
+
+        .compatibility span {
+            background: var(--glow);
+            color: var(--red2);
+            border: 1px solid rgba(255,64,91,.2);
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .compat-label {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 15px;
+        }
+
+        .myth-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+        }
+
+        .myth-card {
+            min-height: 210px;
+            perspective: 1000px;
+            cursor: pointer;
+        }
+
+        .myth-inner {
+            position: relative;
+            width: 100%;
+            height: 210px;
+            transition: transform .65s;
+            transform-style: preserve-3d;
+        }
+
+        .myth-card.flipped .myth-inner { transform: rotateY(180deg); }
+
+        .myth-front, .myth-back {
+            position: absolute;
+            inset: 0;
+            backface-visibility: hidden;
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 25px;
+            background: var(--surface);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .myth-front small {
+            color: var(--red);
+            font-weight: 800;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+        }
+
+        .myth-front h3 { font-size: 18px; line-height: 1.5; }
+
+        .myth-front p {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 15px;
+        }
+
+        .myth-back {
+            transform: rotateY(180deg);
+            border-color: rgba(255,64,91,.4);
+            background: var(--glow);
+        }
+
+        .myth-back strong { color: var(--red); margin-bottom: 12px; }
+
+        .myth-back p {
+            color: var(--text);
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .community {
+            background: linear-gradient(135deg, #25101e, #11182b 65%, #101b30);
+            border-radius: 28px;
+            padding: 55px;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(255,80,110,.2);
+        }
+
+        body.light .community {
+            background: linear-gradient(135deg, #fff0f2, #edf2fc);
+        }
+
+        .community-content { max-width: 650px; position: relative; z-index: 2; }
+
+        .community h2 {
+            font-size: clamp(30px, 4vw, 47px);
+            margin: 18px 0;
+            letter-spacing: -1.5px;
+        }
+
+        .community p {
+            color: var(--muted);
+            line-height: 1.9;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        .community::after {
+            content: "♥";
+            position: absolute;
+            right: 8%;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 240px;
+            color: rgba(255,64,91,.08);
+        }
+
+        .knowledge-list {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        .knowledge-item {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 23px;
+        }
+
+        .knowledge-item span { font-size: 24px; }
+
+        .knowledge-item h3 { font-size: 16px; margin: 15px 0 8px; }
+
+        .knowledge-item p {
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        .faq-list { max-width: 800px; margin: auto; }
+
+        .faq-item {
+            border-bottom: 1px solid var(--border);
+            padding: 20px 0;
+        }
+
+        .faq-question {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .faq-question span { color: var(--red); font-size: 20px; }
+
+        .faq-answer {
+            display: none;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.8;
+            padding-top: 15px;
+        }
+
+        .faq-item.open .faq-answer { display: block; }
+
+        .disclaimer {
+            margin-top: 30px;
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1.8;
+            text-align: center;
+        }
+
+        footer {
+            border-top: 1px solid var(--border);
+            padding: 35px 0;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .footer-inner {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .footer-links { display: flex; gap: 20px; flex-wrap: wrap; }
+
+        .footer-links a:hover { color: var(--red); }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(25px);
+            transition: .7s ease;
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @media(max-width: 850px) {
+            .nav-links {
+                display: none;
+                position: absolute;
+                top: 76px;
+                left: 0;
+                right: 0;
+                background: var(--surface);
+                padding: 25px;
+                flex-direction: column;
+                border-bottom: 1px solid var(--border);
+            }
+
+            .nav-links.open { display: flex; }
+
+            .menu-btn { display: block; }
+
+            .hero {
+                grid-template-columns: 1fr;
+                text-align: center;
+                padding-top: 65px;
+            }
+
+            .hero p { margin: auto; }
+
+            .hero-buttons { justify-content: center; }
+
+            .hero-visual { min-height: 380px; }
+
+            .components-grid { grid-template-columns: repeat(2, 1fr); }
+
+            .blood-buttons { grid-template-columns: repeat(4, 1fr); }
+
+            .myth-grid, .knowledge-list { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media(max-width: 550px) {
+            section { padding: 70px 0; }
+
+            .hero h1 { letter-spacing: -2px; }
+
+            .orb { width: 230px; height: 230px; font-size: 80px; }
+
+            .floating-one { right: -5px; }
+            .floating-two { left: -5px; }
+
+            .stats-grid { grid-template-columns: 1fr; }
+
+            .components-grid, .myth-grid, .knowledge-list { grid-template-columns: 1fr; }
+
+            .blood-result { grid-template-columns: 1fr; }
+
+            .blood-type-large { width: 85px; height: 85px; font-size: 28px; }
+
+            .explorer { padding: 20px; }
+
+            .community { padding: 30px 22px; }
+
+            .community::after { font-size: 150px; right: 0; }
+
+            .footer-inner { flex-direction: column; }
+        }
+
+        @media(prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: .01ms !important;
+                transition-duration: .01ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar">
+    <div class="container nav-inner">
+        <a href="{{ url_for('home') }}" class="logo">ROKTO<span>SETU.</span></a>
+        <div class="nav-links" id="navLinks">
+            <a href="#home">Home</a>
+            <a href="#knowledge">Blood & Science</a>
+            <a href="#explorer">Blood Groups</a>
+            <a href="#community">Community</a>
+            <a href="{{ url_for('centres') }}">Centres</a>
+        </div>
+
+        <div class="nav-actions">
+            <button class="theme-btn" id="themeToggle" aria-label="Toggle light and dark theme">☀</button>
+            <a href="{{ url_for('register') }}" class="btn btn-primary">Join Us</a>
+            <button class="menu-btn" id="menuToggle" aria-label="Open navigation">☰</button>
+        </div>
+    </div>
+</nav>
+
+<main>
+    <div class="container">
+        <section class="hero" id="home">
+            <div class="hero-content">
+                <div class="eyebrow"><span class="pulse"></span> A COMMUNITY BUILT ON LIFE</div>
+
+                <h1>One connection.<br><span class="gradient-text">Countless lives.</span></h1>
+
+                <p>
+                    Every second matters when someone needs blood.
+                    Rokto Setu brings donors and people in need closer together,
+                    building a stronger blood donation community across Bangladesh.
+                </p>
+
+                <div class="hero-buttons">
+                    <a href="{{ url_for('find') }}" class="btn btn-primary">Find Blood →</a>
+                    <a href="{{ url_for('register') }}" class="btn btn-secondary">Become a Donor</a>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <strong class="counter" data-target="{{ donors|length if donors is defined else 0 }}">0</strong>
+                        <span>Registered donor profiles</span>
+                    </div>
+                    <div class="stat-card">
+                        <strong>8</strong>
+                        <span>Blood groups</span>
+                    </div>
+                    <div class="stat-card">
+                        <strong>64</strong>
+                        <span>Districts in Bangladesh</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hero-visual">
+                <div class="orb">🩸</div>
+                <div class="floating-card floating-one">
+                    <strong>8 Blood Groups</strong>
+                    <span>One connected community</span>
+                </div>
+                <div class="floating-card floating-two">
+                    <strong>Every Drop Matters</strong>
+                    <span>Be part of the connection</span>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <section class="knowledge-section" id="knowledge">
+        <div class="container">
+            <div class="section-heading reveal">
+                <div class="section-label">Understand your blood</div>
+                <h2>The science behind <span class="gradient-text">every drop.</span></h2>
+                <p>Blood is more than a red liquid. It contains different components, each with an important role in keeping the human body functioning.</p>
+            </div>
+
+            <div class="components-grid">
+                <div class="component-card reveal" onclick="showComponent('red')">
+                    <div class="component-icon">🔴</div>
+                    <h3>Red Blood Cells</h3>
+                    <p>Carry oxygen from the lungs to the rest of the body.</p>
+                </div>
+
+                <div class="component-card reveal" onclick="showComponent('white')">
+                    <div class="component-icon">⚪</div>
+                    <h3>White Blood Cells</h3>
+                    <p>Help the immune system defend the body against infections.</p>
+                </div>
+
+                <div class="component-card reveal" onclick="showComponent('platelets')">
+                    <div class="component-icon">🩸</div>
+                    <h3>Platelets</h3>
+                    <p>Help blood clot and support the body's response to bleeding.</p>
+                </div>
+
+                <div class="component-card reveal" onclick="showComponent('plasma')">
+                    <div class="component-icon">💧</div>
+                    <h3>Plasma</h3>
+                    <p>The liquid part of blood that transports cells and other substances.</p>
+                </div>
+            </div>
+
+            <div class="component-detail" id="componentDetail" aria-live="polite">
+                Select a blood component to learn more.
+            </div>
+        </div>
+    </section>
+
+    <section id="explorer">
+        <div class="container">
+            <div class="section-heading reveal">
+                <div class="section-label">Interactive learning</div>
+                <h2>Explore the <span class="gradient-text">blood groups.</span></h2>
+                <p>Select a blood group to discover which red blood cell types it can donate to and receive from.</p>
+            </div>
+
+            <div class="explorer reveal">
+                <h3>Choose a blood group</h3>
+
+                <div class="blood-buttons" id="bloodButtons">
+                    <button class="blood-btn active" data-group="A+">A+</button>
+                    <button class="blood-btn" data-group="A-">A−</button>
+                    <button class="blood-btn" data-group="B+">B+</button>
+                    <button class="blood-btn" data-group="B-">B−</button>
+                    <button class="blood-btn" data-group="AB+">AB+</button>
+                    <button class="blood-btn" data-group="AB-">AB−</button>
+                    <button class="blood-btn" data-group="O+">O+</button>
+                    <button class="blood-btn" data-group="O-">O−</button>
+                </div>
+
+                <div class="blood-result" aria-live="polite">
+                    <div class="blood-type-large" id="selectedBlood">A+</div>
+
+                    <div>
+                        <h3 id="bloodTitle">Blood group A positive</h3>
+                        <p id="bloodDescription">A positive red blood cells can be donated to A positive and AB positive recipients.</p>
+
+                        <div class="compat-label">CAN DONATE RED BLOOD CELLS TO</div>
+                        <div class="compatibility" id="donateTo"></div>
+
+                        <div class="compat-label">CAN RECEIVE RED BLOOD CELLS FROM</div>
+                        <div class="compatibility" id="receiveFrom"></div>
+                    </div>
+                </div>
+
+                <p class="disclaimer">
+                    Educational ABO/Rh red blood cell compatibility only. Actual transfusions require
+                    professional blood typing, antibody screening and crossmatching. This tool is not
+                    a medical decision system.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section class="knowledge-section">
+        <div class="container">
+            <div class="section-heading reveal">
+                <div class="section-label">Separate fact from fiction</div>
+                <h2>Blood donation <span class="gradient-text">myths.</span></h2>
+                <p>There are many misunderstandings about blood donation. Click each card to reveal the explanation.</p>
+            </div>
+
+            <div class="myth-grid">
+                <div class="myth-card reveal" onclick="this.classList.toggle('flipped')">
+                    <div class="myth-inner">
+                        <div class="myth-front">
+                            <small>MYTH 01</small>
+                            <h3>Donating blood means losing all your energy.</h3>
+                            <p>Click to reveal the fact ↗</p>
+                        </div>
+                        <div class="myth-back">
+                            <strong>THE FACT</strong>
+                            <p>Some people feel briefly tired after donating. Following the donation centre's aftercare advice helps support recovery.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="myth-card reveal" onclick="this.classList.toggle('flipped')">
+                    <div class="myth-inner">
+                        <div class="myth-front">
+                            <small>MYTH 02</small>
+                            <h3>Only people with O negative blood can donate.</h3>
+                            <p>Click to reveal the fact ↗</p>
+                        </div>
+                        <div class="myth-back">
+                            <strong>THE FACT</strong>
+                            <p>People with different blood groups can donate. Compatibility depends on the blood component and recipient.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="myth-card reveal" onclick="this.classList.toggle('flipped')">
+                    <div class="myth-inner">
+                        <div class="myth-front">
+                            <small>MYTH 03</small>
+                            <h3>Blood donation is only useful during emergencies.</h3>
+                            <p>Click to reveal the fact ↗</p>
+                        </div>
+                        <div class="myth-back">
+                            <strong>THE FACT</strong>
+                            <p>Blood components can be needed for planned medical treatments as well as emergencies.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <div class="container">
+            <div class="section-heading reveal">
+                <div class="section-label">Learn something new</div>
+                <h2>Inside the world of <span class="gradient-text">blood.</span></h2>
+                <p>Explore some important facts about blood, donation and the role of community awareness.</p>
+            </div>
+
+            <div class="knowledge-list">
+                <div class="knowledge-item reveal">
+                    <span>🧬</span>
+                    <h3>ABO Blood Groups</h3>
+                    <p>The ABO system classifies blood into A, B, AB and O based on specific antigens on red blood cells.</p>
+                </div>
+
+                <div class="knowledge-item reveal">
+                    <span>🔬</span>
+                    <h3>The Rh Factor</h3>
+                    <p>The Rh factor is another important blood group characteristic. It is commonly described as positive or negative.</p>
+                </div>
+
+                <div class="knowledge-item reveal">
+                    <span>🏥</span>
+                    <h3>Why Blood Is Needed</h3>
+                    <p>Blood components may be used in medical care involving surgery, serious injuries and certain illnesses.</p>
+                </div>
+
+                <div class="knowledge-item reveal">
+                    <span>🤝</span>
+                    <h3>Community Awareness</h3>
+                    <p>Reliable information helps communities understand donation and find appropriate ways to participate.</p>
+                </div>
+
+                <div class="knowledge-item reveal">
+                    <span>❤️</span>
+                    <h3>Voluntary Donation</h3>
+                    <p>Voluntary blood donation is an important part of building a dependable blood supply.</p>
+                </div>
+
+                <div class="knowledge-item reveal">
+                    <span>📋</span>
+                    <h3>Safe Donation</h3>
+                    <p>Medical staff assess potential donors and follow safety procedures before collecting blood.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="community">
+        <div class="container">
+            <div class="community reveal">
+                <div class="community-content">
+                    <div class="section-label">Stronger together</div>
+                    <h2>A connection that goes beyond <span class="gradient-text">blood.</span></h2>
+                    <p>
+                        Rokto Setu aims to make blood donation information and donor connections
+                        easier to access across Bangladesh. A stronger community begins with
+                        awareness, responsible participation and reliable information.
+                    </p>
+
+                    <a href="{{ url_for('register') }}" class="btn btn-primary">Become Part of the Community →</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <div class="container">
+            <div class="section-heading reveal">
+                <div class="section-label">Frequently asked questions</div>
+                <h2>Things worth <span class="gradient-text">knowing.</span></h2>
+                <p>Some common questions about blood donation and Rokto Setu.</p>
+            </div>
+
+            <div class="faq-list">
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFaq(this)">
+                        What is Rokto Setu? <span>+</span>
+                    </div>
+                    <div class="faq-answer">
+                        Rokto Setu is a blood donor connection platform designed to help people
+                        find registered donor profiles and learn about blood donation in Bangladesh.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFaq(this)">
+                        How can I register as a donor? <span>+</span>
+                    </div>
+                    <div class="faq-answer">
+                        Visit the registration page and submit the requested information.
+                        Registration does not automatically confirm your availability or medical eligibility.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFaq(this)">
+                        Does having a registered profile mean someone is available? <span>+</span>
+                    </div>
+                    <div class="faq-answer">
+                        No. A registered profile is not confirmation that a person is currently
+                        available or medically eligible to donate. Contact and confirm directly.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFaq(this)">
+                        Can everyone donate blood? <span>+</span>
+                    </div>
+                    <div class="faq-answer">
+                        Not everyone is eligible at every time. Eligibility depends on health,
+                        age, medical history and local donation guidelines. A qualified donation
+                        professional must assess each potential donor.
+                    </div>
+                </div>
+            </div>
+
+            <p class="disclaimer">
+                Rokto Setu is an educational and donor-connection prototype, not a medical service.
+                Always follow advice from qualified healthcare professionals and verified blood donation centres.
+            </p>
+        </div>
+    </section>
+</main>
+
+<footer>
+    <div class="container footer-inner">
+        <div>
+            <a href="#home" class="logo">ROKTO<span>SETU.</span></a>
+            <p style="margin-top:10px;">Connecting communities. Supporting lives.</p>
+        </div>
+
+        <div class="footer-links">
+            <a href="{{ url_for('find') }}">Find Blood</a>
+            <a href="{{ url_for('register') }}">Register</a>
+            <a href="{{ url_for('donors') }}">Donors</a>
+            <a href="{{ url_for('centres') }}">Centres</a>
+        </div>
+
+        <p>© 2026 Rokto Setu. Built for the community.</p>
+    </div>
+</footer>
+
+<script>
+    // Theme toggle
+    const themeToggle = document.getElementById("themeToggle");
+
+    if (localStorage.getItem("rokto-theme") === "light") {
+        document.body.classList.add("light");
+        themeToggle.textContent = "☾";
+    }
+
+    themeToggle.addEventListener("click", () => {
+        document.body.classList.toggle("light");
+
+        const isLight = document.body.classList.contains("light");
+
+        localStorage.setItem("rokto-theme", isLight ? "light" : "dark");
+        themeToggle.textContent = isLight ? "☾" : "☀";
+    });
+
+    // Mobile navigation
+    document.getElementById("menuToggle").addEventListener("click", () => {
+        document.getElementById("navLinks").classList.toggle("open");
+    });
+
+    document.querySelectorAll(".nav-links a").forEach(link => {
+        link.addEventListener("click", () => {
+            document.getElementById("navLinks").classList.remove("open");
+        });
+    });
+
+    // Blood component information
+    const componentInfo = {
+        red: {
+            title: "Red Blood Cells",
+            text: "Red blood cells contain haemoglobin, a protein that carries oxygen from the lungs to body tissues. They are also involved in transporting some carbon dioxide back towards the lungs."
+        },
+        white: {
+            title: "White Blood Cells",
+            text: "White blood cells are part of the immune system. Different types help identify and respond to infections and other threats to the body."
+        },
+        platelets: {
+            title: "Platelets",
+            text: "Platelets are small cell fragments that help form plugs at damaged blood vessels. They play an important role in blood clotting."
+        },
+        plasma: {
+            title: "Plasma",
+            text: "Plasma is the liquid component of blood. It carries nutrients, hormones, proteins and waste products around the body."
+        }
+    };
+
+    function showComponent(type) {
+        const info = componentInfo[type];
+        const detail = document.getElementById("componentDetail");
+
+        detail.innerHTML = `<strong>${info.title}</strong><br>${info.text}`;
+        detail.classList.add("show");
+    }
+
+    // Red blood cell compatibility data
+    const compatibilityData = {
+        "O-": {
+            donate: ["O-", "O+", "A-", "A+", "B-", "B+", "AB-", "AB+"],
+            receive: ["O-"]
+        },
+        "O+": {
+            donate: ["O+", "A+", "B+", "AB+"],
+            receive: ["O-", "O+"]
+        },
+        "A-": {
+            donate: ["A-", "A+", "AB-", "AB+"],
+            receive: ["O-", "A-"]
+        },
+        "A+": {
+            donate: ["A+", "AB+"],
+            receive: ["O-", "O+", "A-", "A+"]
+        },
+        "B-": {
+            donate: ["B-", "B+", "AB-", "AB+"],
+            receive: ["O-", "B-"]
+        },
+        "B+": {
+            donate: ["B+", "AB+"],
+            receive: ["O-", "O+", "B-", "B+"]
+        },
+        "AB-": {
+            donate: ["AB-", "AB+"],
+            receive: ["O-", "A-", "B-", "AB-"]
+        },
+        "AB+": {
+            donate: ["AB+"],
+            receive: ["O-", "O+", "A-", "A+", "B-", "B+", "AB-", "AB+"]
+        }
+    };
+
+    function updateBloodGroup(group) {
+        const data = compatibilityData[group];
+
+        document.getElementById("selectedBlood").textContent = group;
+        document.getElementById("bloodTitle").textContent = `Blood group ${group.replace("-", " negative").replace("+", " positive")}`;
+
+        document.getElementById("bloodDescription").textContent =
+            `${group} red blood cells can be donated to ${data.donate.join(", ")} recipients.`;
+
+        document.getElementById("donateTo").innerHTML =
+            data.donate.map(type => `<span>${type}</span>`).join("");
+
+        document.getElementById("receiveFrom").innerHTML =
+            data.receive.map(type => `<span>${type}</span>`).join("");
+
+        document.querySelectorAll(".blood-btn").forEach(button => {
+            button.classList.toggle("active", button.dataset.group === group);
+        });
+    }
+
+    document.querySelectorAll(".blood-btn").forEach(button => {
+        button.addEventListener("click", () => {
+            updateBloodGroup(button.dataset.group);
+        });
+    });
+
+    updateBloodGroup("A+");
+
+    // Myth cards use CSS flip animation
+    document.querySelectorAll(".myth-card").forEach(card => {
+        card.setAttribute("tabindex", "0");
+        card.setAttribute("role", "button");
+        card.setAttribute("aria-label", "Flip card to reveal the fact");
+
+        card.addEventListener("keydown", event => {
+            if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                card.classList.toggle("flipped");
+            }
+        });
+    });
+
+    // FAQ accordion
+    function toggleFaq(element) {
+        const item = element.parentElement;
+        item.classList.toggle("open");
+
+        const symbol = element.querySelector("span");
+        symbol.textContent = item.classList.contains("open") ? "−" : "+";
+    }
+
+    // Scroll reveal
+    const revealObserver = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add("visible");
+                revealObserver.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll(".reveal").forEach(element => {
+        revealObserver.observe(element);
+    });
+
+    // Registered donor count animation
+    const counterObserver = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+            if (!entry.isIntersecting) return;
+
+            const counter = entry.target;
+            const target = Number(counter.dataset.target);
+            let current = 0;
+            const step = Math.max(1, Math.ceil(target / 35));
+
+            const timer = setInterval(() => {
+                current = Math.min(current + step, target);
+                counter.textContent = current;
+
+                if (current >= target) clearInterval(timer);
+            }, 35);
+
+            counterObserver.unobserve(counter);
+        });
+    });
+
+    document.querySelectorAll(".counter").forEach(counter => {
+        counterObserver.observe(counter);
+    });
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/static/sw.js")
+            .then(() => console.log("Rokto Setu app is ready!"))
+            .catch(error => console.error("Service worker error:", error));
+    });
+}
+</script>
+</body>
+</html>
+

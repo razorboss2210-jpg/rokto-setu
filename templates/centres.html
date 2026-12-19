@@ -1,0 +1,656 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Blood Centres | Rokto Setu</title>
+
+<style>
+:root {
+    --bg:#080d18;
+    --panel:#111a2b;
+    --panel2:#172238;
+    --text:#f3f6fc;
+    --muted:#9aa8bd;
+    --red:#ff4057;
+    --border:rgba(255,255,255,.09);
+    --green:#65d6a2;
+    --input:#0b1322;
+}
+
+body.light {
+    --bg:#f3f5fa;
+    --panel:#ffffff;
+    --panel2:#f5f6fa;
+    --text:#172033;
+    --muted:#64748b;
+    --border:rgba(0,0,0,.1);
+    --input:#f8f9fc;
+}
+
+* {
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body {
+    font-family:Arial,Helvetica,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    min-height:100vh;
+    transition:background .3s,color .3s;
+}
+
+nav {
+    min-height:75px;
+    padding:12px 7%;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:20px;
+    border-bottom:1px solid var(--border);
+    background:var(--bg);
+    position:sticky;
+    top:0;
+    z-index:10;
+}
+
+.logo {
+    font-size:23px;
+    font-weight:900;
+    color:var(--text);
+    text-decoration:none;
+}
+
+.logo span {color:var(--red);}
+
+.nav-links {
+    display:flex;
+    align-items:center;
+    gap:25px;
+}
+
+.nav-links a {
+    text-decoration:none;
+    color:var(--muted);
+    font-size:13px;
+    transition:.2s;
+}
+
+.nav-links a:hover,
+.nav-links a.active {
+    color:var(--red);
+}
+
+.theme-toggle {
+    background:var(--panel);
+    color:var(--text);
+    border:1px solid var(--border);
+    padding:10px 14px;
+    border-radius:9px;
+    cursor:pointer;
+    font-size:12px;
+    white-space:nowrap;
+}
+
+.container {
+    width:min(1150px,90%);
+    margin:auto;
+}
+
+/* HERO */
+
+.hero {
+    padding:75px 0 40px;
+}
+
+.eyebrow {
+    color:var(--red);
+    font-size:11px;
+    font-weight:bold;
+    letter-spacing:3px;
+    margin-bottom:18px;
+}
+
+.hero h1 {
+    font-size:clamp(40px,6vw,65px);
+    letter-spacing:-2.5px;
+    line-height:1.08;
+    margin-bottom:18px;
+}
+
+.hero h1 span {color:var(--red);}
+
+.hero p {
+    max-width:600px;
+    color:var(--muted);
+    font-size:14px;
+    line-height:1.8;
+}
+
+.status {
+    display:inline-flex;
+    align-items:center;
+    gap:9px;
+    padding:10px 14px;
+    border:1px solid var(--border);
+    border-radius:30px;
+    margin-top:24px;
+    color:var(--muted);
+    font-size:11px;
+}
+
+.status-dot {
+    width:8px;
+    height:8px;
+    border-radius:50%;
+    background:var(--green);
+    box-shadow:0 0 12px var(--green);
+}
+
+/* STATS */
+
+.stats {
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:15px;
+    margin:35px 0 45px;
+}
+
+.stat {
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:15px;
+    padding:22px;
+}
+
+.stat strong {
+    font-size:28px;
+    display:block;
+    margin-bottom:7px;
+}
+
+.stat small {
+    color:var(--muted);
+    font-size:11px;
+    letter-spacing:1px;
+}
+
+/* DIRECTORY */
+
+.directory {
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:20px;
+    padding:28px;
+    margin-bottom:25px;
+}
+
+.section-top {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:15px;
+    flex-wrap:wrap;
+    margin-bottom:23px;
+}
+
+.section-top h2 {
+    font-size:21px;
+}
+
+.section-top span {
+    font-size:11px;
+    color:var(--muted);
+}
+
+.filters {
+    display:grid;
+    grid-template-columns:1fr 230px;
+    gap:12px;
+    margin-bottom:25px;
+}
+
+input,select {
+    width:100%;
+    padding:14px 15px;
+    background:var(--input);
+    color:var(--text);
+    border:1px solid var(--border);
+    border-radius:10px;
+    outline:none;
+    font-size:13px;
+}
+
+input:focus,select:focus {
+    border-color:var(--red);
+}
+
+input::placeholder {
+    color:var(--muted);
+}
+
+/* EMPTY STATE */
+
+.empty-state {
+    text-align:center;
+    padding:65px 20px;
+    background:var(--panel2);
+    border:1px dashed var(--border);
+    border-radius:16px;
+}
+
+.empty-icon {
+    width:75px;
+    height:75px;
+    border-radius:22px;
+    background:rgba(255,64,87,.12);
+    color:var(--red);
+    display:grid;
+    place-items:center;
+    font-size:30px;
+    margin:0 auto 20px;
+}
+
+.empty-state h3 {
+    font-size:20px;
+    margin-bottom:11px;
+}
+
+.empty-state p {
+    max-width:440px;
+    margin:auto;
+    color:var(--muted);
+    font-size:13px;
+    line-height:1.8;
+}
+
+.empty-tag {
+    display:inline-block;
+    margin-top:20px;
+    padding:9px 14px;
+    border:1px solid var(--border);
+    border-radius:30px;
+    font-size:10px;
+    color:var(--muted);
+}
+
+/* CENTRE CARDS */
+
+.centre-grid {
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:15px;
+}
+
+.centre-card {
+    background:var(--panel2);
+    border:1px solid var(--border);
+    border-radius:15px;
+    padding:21px;
+    animation:appear .4s ease both;
+}
+
+@keyframes appear {
+    from {
+        opacity:0;
+        transform:translateY(12px);
+    }
+    to {
+        opacity:1;
+        transform:translateY(0);
+    }
+}
+
+.centre-card h3 {
+    font-size:16px;
+    margin-bottom:10px;
+}
+
+.centre-card p {
+    color:var(--muted);
+    font-size:12px;
+    line-height:1.7;
+}
+
+.centre-label {
+    display:inline-block;
+    margin-bottom:13px;
+    color:var(--green);
+    font-size:10px;
+    letter-spacing:1px;
+}
+
+/* MAP PANEL */
+
+.map-panel {
+    position:relative;
+    min-height:260px;
+    background:
+        linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),
+        linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px),
+        var(--panel);
+    background-size:35px 35px;
+    border:1px solid var(--border);
+    border-radius:18px;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    text-align:center;
+    padding:30px;
+    overflow:hidden;
+    margin-bottom:70px;
+}
+
+.map-circle {
+    width:85px;
+    height:85px;
+    border-radius:50%;
+    display:grid;
+    place-items:center;
+    background:rgba(255,64,87,.12);
+    color:var(--red);
+    font-size:34px;
+    margin-bottom:20px;
+}
+
+.map-panel h3 {
+    font-size:19px;
+    margin-bottom:10px;
+}
+
+.map-panel p {
+    max-width:450px;
+    color:var(--muted);
+    font-size:12px;
+    line-height:1.8;
+}
+
+footer {
+    border-top:1px solid var(--border);
+    padding:27px 7%;
+    text-align:center;
+    color:var(--muted);
+    font-size:11px;
+}
+
+/* RESPONSIVE */
+
+@media(max-width:800px) {
+    nav {padding:12px 4%;}
+    .nav-links {gap:13px;}
+    .centre-grid {grid-template-columns:1fr;}
+}
+
+@media(max-width:600px) {
+    nav {
+        flex-wrap:wrap;
+        justify-content:center;
+    }
+
+    .nav-links {
+        order:3;
+        width:100%;
+        justify-content:center;
+        flex-wrap:wrap;
+    }
+
+    .stats {grid-template-columns:1fr;}
+    .filters {grid-template-columns:1fr;}
+    .directory {padding:19px;}
+    .hero {padding-top:45px;}
+}
+</style>
+</head>
+
+<body>
+
+<nav>
+
+    <a href="{{ url_for('home') }}" class="logo">
+        ROKTO<span>SETU.</span>
+    </a>
+
+    <div class="nav-links">
+        <a href="{{ url_for('home') }}">Home</a>
+        <a href="{{ url_for('find') }}">Find Donors</a>
+        <a href="{{ url_for('donors') }}">Directory</a>
+        <a href="{{ url_for('register') }}">Register</a>
+        <a href="{{ url_for('centres') }}" class="active">Centres</a>
+    </div>
+
+    <button class="theme-toggle" id="theme-toggle">
+        ☀ Light Mode
+    </button>
+
+</nav>
+
+<main class="container">
+
+    <section class="hero">
+
+        <div class="eyebrow">BLOOD DONATION INFRASTRUCTURE</div>
+
+        <h1>
+            Find a place.<br>
+            <span>Make a difference.</span>
+        </h1>
+
+        <p>
+            Explore blood donation facilities and potential collection
+            centres across Bangladesh. Our goal is to make reliable
+            location information easier to access.
+        </p>
+
+        <div class="status">
+            <span class="status-dot"></span>
+            CENTRE DIRECTORY · AWAITING VERIFIED LISTINGS
+        </div>
+
+    </section>
+
+    <section class="stats">
+
+        <div class="stat">
+            <strong id="centre-count">0</strong>
+            <small>VERIFIED CENTRES</small>
+        </div>
+
+        <div class="stat">
+            <strong>8</strong>
+            <small>DIVISIONS</small>
+        </div>
+
+        <div class="stat">
+            <strong>64</strong>
+            <small>DISTRICTS</small>
+        </div>
+
+    </section>
+
+    <section class="directory">
+
+        <div class="section-top">
+            <h2>Centre Directory</h2>
+            <span id="result-count">0 verified listings</span>
+        </div>
+
+        <div class="filters">
+
+            <input
+                type="text"
+                id="search"
+                placeholder="Search centre name or location..."
+            >
+
+            <select id="division-filter">
+                <option value="">All Divisions</option>
+                <option value="Barishal">Barishal</option>
+                <option value="Chattogram">Chattogram</option>
+                <option value="Dhaka">Dhaka</option>
+                <option value="Khulna">Khulna</option>
+                <option value="Mymensingh">Mymensingh</option>
+                <option value="Rajshahi">Rajshahi</option>
+                <option value="Rangpur">Rangpur</option>
+                <option value="Sylhet">Sylhet</option>
+            </select>
+
+        </div>
+
+        <div class="centre-grid" id="centre-grid"></div>
+
+        <div class="empty-state" id="empty-state">
+
+            <div class="empty-icon">⌖</div>
+
+            <h3>No verified centres available yet</h3>
+
+            <p>
+                We are preparing this directory. Centre listings will
+                appear here once their names, addresses and contact
+                information have been verified.
+            </p>
+
+            <div class="empty-tag">
+                VERIFIED INFORMATION ONLY
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="map-panel">
+
+        <div class="map-circle">⌖</div>
+
+        <h3>Bangladesh Centre Network</h3>
+
+        <p>
+            A location-based centre discovery feature is planned for
+            Rokto Setu. Verified centre coordinates will be needed
+            before displaying real locations on a map.
+        </p>
+
+    </section>
+
+</main>
+
+<footer>
+    © 2026 Rokto Setu · Connecting donors, supporting communities.
+</footer>
+
+<script>
+
+// THEME TOGGLE
+
+const themeToggle = document.getElementById("theme-toggle");
+
+if (localStorage.getItem("rokto-theme") === "light") {
+    document.body.classList.add("light");
+}
+
+function updateThemeButton() {
+    themeToggle.textContent =
+        document.body.classList.contains("light")
+        ? "☾ Dark Mode"
+        : "☀ Light Mode";
+}
+
+updateThemeButton();
+
+themeToggle.addEventListener("click", () => {
+
+    document.body.classList.toggle("light");
+
+    localStorage.setItem(
+        "rokto-theme",
+        document.body.classList.contains("light") ? "light" : "dark"
+    );
+
+    updateThemeButton();
+
+});
+
+
+// CENTRE DATA
+// Keep this empty until real centres have been verified.
+
+const centres = [];
+
+
+// SEARCH AND FILTER
+
+const search = document.getElementById("search");
+const divisionFilter = document.getElementById("division-filter");
+const grid = document.getElementById("centre-grid");
+const emptyState = document.getElementById("empty-state");
+const resultCount = document.getElementById("result-count");
+const centreCount = document.getElementById("centre-count");
+
+centreCount.textContent = centres.length;
+
+function renderCentres() {
+
+    const query = search.value.toLowerCase().trim();
+    const division = divisionFilter.value.toLowerCase();
+
+    const filtered = centres.filter(centre => {
+
+        const matchesSearch =
+            centre.name.toLowerCase().includes(query) ||
+            centre.location.toLowerCase().includes(query);
+
+        const matchesDivision =
+            !division ||
+            centre.division.toLowerCase() === division;
+
+        return matchesSearch && matchesDivision;
+
+    });
+
+    grid.innerHTML = "";
+
+    filtered.forEach(centre => {
+
+        const card = document.createElement("article");
+        card.className = "centre-card";
+
+        const label = document.createElement("span");
+        label.className = "centre-label";
+        label.textContent = "✓ VERIFIED LISTING";
+
+        const heading = document.createElement("h3");
+        heading.textContent = centre.name;
+
+        const location = document.createElement("p");
+        location.textContent = "Location: " + centre.location;
+
+        const divisionText = document.createElement("p");
+        divisionText.textContent = "Division: " + centre.division;
+
+        card.append(label, heading, location, divisionText);
+        grid.appendChild(card);
+
+    });
+
+    emptyState.style.display =
+        filtered.length === 0 ? "block" : "none";
+
+    resultCount.textContent =
+        filtered.length + " verified listings";
+
+}
+
+search.addEventListener("input", renderCentres);
+divisionFilter.addEventListener("change", renderCentres);
+
+renderCentres();
+
+</script>
+
+</body>
+</html>

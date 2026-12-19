@@ -1,0 +1,595 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Donor Directory | Rokto Setu</title>
+
+<style>
+:root {
+    --bg:#080d18;
+    --panel:#111a2b;
+    --panel2:#172238;
+    --text:#f3f6fc;
+    --muted:#9aa8bd;
+    --red:#ff4057;
+    --border:rgba(255,255,255,.09);
+}
+
+* {
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body {
+    font-family:Arial,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    min-height:100vh;
+    transition:background .3s,color .3s;
+}
+
+body.light {
+    --bg:#f4f6fb;
+    --panel:#ffffff;
+    --panel2:#f0f2f8;
+    --text:#172033;
+    --muted:#64748b;
+    --border:rgba(0,0,0,.1);
+}
+
+nav {
+    min-height:75px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:18px;
+    padding:12px 7%;
+    border-bottom:1px solid var(--border);
+    background:var(--bg);
+    position:sticky;
+    top:0;
+    z-index:10;
+}
+
+.logo {
+    font-size:23px;
+    font-weight:800;
+    color:var(--text);
+    text-decoration:none;
+    white-space:nowrap;
+}
+
+.logo span {color:var(--red);}
+
+.nav-links {
+    display:flex;
+    gap:25px;
+    align-items:center;
+}
+
+.nav-links a {
+    color:var(--muted);
+    text-decoration:none;
+    font-size:14px;
+    transition:.2s;
+}
+
+.nav-links a:hover,
+.nav-links a.active {color:var(--red);}
+
+.theme-toggle {
+    background:var(--panel);
+    color:var(--text);
+    border:1px solid var(--border);
+    padding:10px 14px;
+    border-radius:9px;
+    cursor:pointer;
+    font-size:12px;
+    white-space:nowrap;
+    transition:.2s;
+}
+
+.theme-toggle:hover {
+    border-color:var(--red);
+}
+
+.container {
+    width:min(1150px,88%);
+    margin:auto;
+}
+
+.hero {
+    padding:75px 0 45px;
+}
+
+.eyebrow {
+    color:var(--red);
+    font-size:12px;
+    font-weight:bold;
+    letter-spacing:2px;
+    margin-bottom:17px;
+}
+
+h1 {
+    font-size:clamp(38px,6vw,62px);
+    letter-spacing:-2px;
+    margin-bottom:15px;
+}
+
+h1 span {color:var(--red);}
+
+.subtitle {
+    color:var(--muted);
+    max-width:570px;
+    line-height:1.7;
+    font-size:15px;
+}
+
+.stats {
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:16px;
+    margin:35px 0;
+}
+
+.stat {
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:16px;
+    padding:22px;
+}
+
+.stat strong {
+    display:block;
+    font-size:29px;
+    margin-bottom:7px;
+}
+
+.stat small {
+    color:var(--muted);
+    font-size:12px;
+}
+
+.directory {
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:20px;
+    padding:27px;
+    margin-bottom:70px;
+}
+
+.directory-top {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:15px;
+    flex-wrap:wrap;
+    margin-bottom:23px;
+}
+
+.directory-top h2 {font-size:21px;}
+
+.count {
+    color:var(--muted);
+    font-size:13px;
+}
+
+.filters {
+    display:grid;
+    grid-template-columns:1fr 210px;
+    gap:12px;
+    margin-bottom:20px;
+}
+
+input,select {
+    width:100%;
+    background:var(--bg);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:14px;
+    color:var(--text);
+    outline:none;
+    font-size:14px;
+}
+
+input:focus,select:focus {
+    border-color:var(--red);
+}
+
+input::placeholder {color:var(--muted);}
+
+.groups {
+    display:flex;
+    gap:9px;
+    flex-wrap:wrap;
+    margin-bottom:25px;
+}
+
+.group-btn {
+    padding:9px 14px;
+    border-radius:9px;
+    border:1px solid var(--border);
+    background:var(--bg);
+    color:var(--muted);
+    cursor:pointer;
+    transition:.2s;
+}
+
+.group-btn:hover,
+.group-btn.active {
+    background:var(--red);
+    color:white;
+    border-color:var(--red);
+}
+
+.donor-grid {
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:15px;
+}
+
+.donor-card {
+    background:var(--panel2);
+    border:1px solid var(--border);
+    border-radius:15px;
+    padding:21px;
+    transition:.25s;
+    animation:appear .4s ease both;
+}
+
+.donor-card:hover {
+    transform:translateY(-5px);
+    border-color:rgba(255,64,87,.55);
+}
+
+@keyframes appear {
+    from {opacity:0;transform:translateY(12px);}
+    to {opacity:1;transform:translateY(0);}
+}
+
+.card-top {
+    display:flex;
+    align-items:center;
+    gap:13px;
+    margin-bottom:19px;
+}
+
+.blood {
+    width:49px;
+    height:49px;
+    border-radius:13px;
+    display:grid;
+    place-items:center;
+    background:rgba(255,64,87,.13);
+    color:var(--red);
+    font-weight:800;
+    font-size:16px;
+}
+
+.donor-name {
+    font-weight:700;
+    font-size:16px;
+    margin-bottom:5px;
+}
+
+.registered {
+    color:#65d6a2;
+    font-size:11px;
+}
+
+.details {
+    border-top:1px solid var(--border);
+    padding-top:15px;
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+    color:var(--muted);
+    font-size:12px;
+}
+
+.details strong {
+    color:var(--text);
+}
+
+.empty {
+    text-align:center;
+    padding:55px 15px;
+    color:var(--muted);
+    display:none;
+}
+
+.empty h3 {
+    color:var(--text);
+    margin-bottom:9px;
+}
+
+.notice {
+    margin-top:20px;
+    padding:15px;
+    border-radius:10px;
+    background:rgba(255,64,87,.07);
+    border:1px solid rgba(255,64,87,.18);
+    color:var(--muted);
+    font-size:12px;
+    line-height:1.6;
+}
+
+footer {
+    border-top:1px solid var(--border);
+    padding:25px 7%;
+    text-align:center;
+    color:var(--muted);
+    font-size:12px;
+}
+
+@media(max-width:800px) {
+    .donor-grid {grid-template-columns:repeat(2,1fr);}
+    nav {padding:12px 4%;}
+    .nav-links {gap:13px;}
+}
+
+@media(max-width:600px) {
+    nav {
+        flex-wrap:wrap;
+        justify-content:center;
+    }
+
+    .nav-links {
+        order:3;
+        width:100%;
+        justify-content:center;
+        flex-wrap:wrap;
+    }
+
+    .container {width:90%;}
+    .stats {grid-template-columns:1fr;}
+    .filters {grid-template-columns:1fr;}
+    .donor-grid {grid-template-columns:1fr;}
+    .directory {padding:18px;}
+}
+</style>
+</head>
+
+<body>
+
+<nav>
+    <a href="{{ url_for('home') }}" class="logo">
+        ROKTO<span>SETU.</span>
+    </a>
+
+    <div class="nav-links">
+        <a href="{{ url_for('home') }}">Home</a>
+        <a href="{{ url_for('find') }}">Find Donors</a>
+        <a href="{{ url_for('donors') }}" class="active">Directory</a>
+        <a href="{{ url_for('register') }}">Register</a>
+    </div>
+
+    <button id="theme-toggle" class="theme-toggle">
+        ☀ Light Mode
+    </button>
+</nav>
+
+<main class="container">
+
+    <section class="hero">
+        <div class="eyebrow">THE DONOR NETWORK</div>
+
+        <h1>
+            Every donor.<br>
+            <span>One community.</span>
+        </h1>
+
+        <p class="subtitle">
+            Explore the registered donor directory and discover the people
+            helping build a stronger blood donation community across Bangladesh.
+        </p>
+
+        <div class="stats">
+            <div class="stat">
+                <strong>{{ donors|length }}</strong>
+                <small>REGISTERED DONORS</small>
+            </div>
+
+            <div class="stat">
+                <strong>8</strong>
+                <small>BLOOD GROUPS</small>
+            </div>
+
+            <div class="stat">
+                <strong>64</strong>
+                <small>ADMINISTRATIVE DISTRICTS</small>
+            </div>
+        </div>
+    </section>
+
+    <section class="directory">
+
+        <div class="directory-top">
+            <h2>Donor Directory</h2>
+
+            <span class="count" id="result-count">
+                {{ donors|length }} profiles found
+            </span>
+        </div>
+
+        <div class="filters">
+            <input
+                type="text"
+                id="search"
+                placeholder="Search by donor name or district..."
+            >
+
+            <select id="division-filter">
+                <option value="">All Divisions</option>
+
+                {% for division in divisions %}
+                    <option value="{{ division }}">{{ division }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="groups">
+            <button class="group-btn active" data-group="all">
+                All Groups
+            </button>
+
+            {% for group in blood_groups %}
+                <button class="group-btn" data-group="{{ group }}">
+                    {{ group }}
+                </button>
+            {% endfor %}
+        </div>
+
+        <div class="donor-grid" id="donor-grid">
+
+            {% for donor in donors %}
+            <article
+                class="donor-card"
+                data-name="{{ donor.name|lower }}"
+                data-group="{{ donor.blood_group }}"
+                data-district="{{ donor.district|lower }}"
+                data-division="{{ donor.division|default('', true)|lower }}"
+            >
+
+                <div class="card-top">
+                    <div class="blood">
+                        {{ donor.blood_group }}
+                    </div>
+
+                    <div>
+                        <div class="donor-name">
+                            {{ donor.name }}
+                        </div>
+
+                        <div class="registered">
+                            ● REGISTERED PROFILE
+                        </div>
+                    </div>
+                </div>
+
+                <div class="details">
+                    <span>Location</span>
+                    <strong>{{ donor.district }}</strong>
+                </div>
+
+            </article>
+            {% endfor %}
+
+        </div>
+
+        <div class="empty" id="empty">
+            <h3>No matching donors found</h3>
+            <p>Try changing your search or blood group filter.</p>
+        </div>
+
+        <div class="notice">
+            <strong>Important:</strong> A registered profile does not guarantee
+            that a donor is currently available or medically eligible.
+            Always confirm availability directly and consult healthcare
+            professionals when arranging a donation.
+        </div>
+
+    </section>
+
+</main>
+
+<footer>
+    © 2026 Rokto Setu · Connecting donors, supporting communities.
+</footer>
+
+<script>
+// THEME TOGGLE
+const themeToggle = document.getElementById("theme-toggle");
+
+if (localStorage.getItem("rokto-theme") === "light") {
+    document.body.classList.add("light");
+}
+
+function updateThemeButton() {
+    themeToggle.textContent =
+        document.body.classList.contains("light")
+        ? "☾ Dark Mode"
+        : "☀ Light Mode";
+}
+
+updateThemeButton();
+
+themeToggle.addEventListener("click", () => {
+    document.body.classList.toggle("light");
+
+    localStorage.setItem(
+        "rokto-theme",
+        document.body.classList.contains("light") ? "light" : "dark"
+    );
+
+    updateThemeButton();
+});
+
+
+// DONOR SEARCH AND FILTERS
+const search = document.getElementById("search");
+const divisionFilter = document.getElementById("division-filter");
+const cards = [...document.querySelectorAll(".donor-card")];
+const buttons = [...document.querySelectorAll(".group-btn")];
+const empty = document.getElementById("empty");
+const resultCount = document.getElementById("result-count");
+
+let selectedGroup = "all";
+
+function filterDonors() {
+    const query = search.value.toLowerCase().trim();
+    const division = divisionFilter.value.toLowerCase();
+
+    let visible = 0;
+
+    cards.forEach(card => {
+        const matchesSearch =
+            card.dataset.name.includes(query) ||
+            card.dataset.district.includes(query);
+
+        const matchesGroup =
+            selectedGroup === "all" ||
+            card.dataset.group === selectedGroup;
+
+        const matchesDivision =
+            !division ||
+            card.dataset.division === division;
+
+        const show =
+            matchesSearch &&
+            matchesGroup &&
+            matchesDivision;
+
+        card.style.display = show ? "block" : "none";
+
+        if (show) visible++;
+    });
+
+    empty.style.display = visible === 0 ? "block" : "none";
+
+    resultCount.textContent =
+        `${visible} ${visible === 1 ? "profile" : "profiles"} found`;
+}
+
+search.addEventListener("input", filterDonors);
+divisionFilter.addEventListener("change", filterDonors);
+
+buttons.forEach(button => {
+    button.addEventListener("click", () => {
+        buttons.forEach(item => item.classList.remove("active"));
+
+        button.classList.add("active");
+        selectedGroup = button.dataset.group;
+
+        filterDonors();
+    });
+});
+
+filterDonors();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1231 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Become a Donor | Rokto Setu</title>
+
+<style>
+:root {
+    --bg:#080d18;
+    --panel:#111a2b;
+    --panel2:#172238;
+    --text:#f3f6fc;
+    --muted:#9aa8bd;
+    --red:#ff4057;
+    --border:rgba(255,255,255,.09);
+    --input:#0b1322;
+    --green:#65d6a2;
+}
+
+body.light {
+    --bg:#f3f5fa;
+    --panel:#ffffff;
+    --panel2:#f5f6fa;
+    --text:#172033;
+    --muted:#64748b;
+    --border:rgba(0,0,0,.10);
+    --input:#f8f9fc;
+}
+
+* {
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+html {
+    scroll-behavior:smooth;
+}
+
+body {
+    font-family:Arial,Helvetica,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    min-height:100vh;
+    transition:background .3s,color .3s;
+}
+
+button,input,select {
+    font:inherit;
+}
+
+/* NAVIGATION */
+
+nav {
+    min-height:76px;
+    padding:12px 7%;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:20px;
+    border-bottom:1px solid var(--border);
+    background:var(--bg);
+    position:sticky;
+    top:0;
+    z-index:20;
+}
+
+.logo {
+    color:var(--text);
+    text-decoration:none;
+    font-size:23px;
+    font-weight:900;
+    letter-spacing:-1px;
+}
+
+.logo span {
+    color:var(--red);
+}
+
+.nav-links {
+    display:flex;
+    align-items:center;
+    gap:26px;
+}
+
+.nav-links a {
+    color:var(--muted);
+    font-size:13px;
+    text-decoration:none;
+    transition:.2s;
+}
+
+.nav-links a:hover,
+.nav-links a.active {
+    color:var(--red);
+}
+
+.theme-toggle {
+    background:var(--panel);
+    border:1px solid var(--border);
+    color:var(--text);
+    padding:10px 14px;
+    border-radius:9px;
+    cursor:pointer;
+    font-size:12px;
+    white-space:nowrap;
+}
+
+/* BACKGROUND */
+
+.page-background {
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    overflow:hidden;
+    z-index:-1;
+}
+
+.glow {
+    position:absolute;
+    width:450px;
+    height:450px;
+    border-radius:50%;
+    background:rgba(255,64,87,.09);
+    filter:blur(110px);
+}
+
+.glow.one {
+    top:100px;
+    right:-200px;
+}
+
+.glow.two {
+    bottom:-200px;
+    left:-200px;
+}
+
+/* MAIN LAYOUT */
+
+.container {
+    width:min(1120px,90%);
+    margin:auto;
+}
+
+.hero {
+    padding:65px 0 38px;
+    text-align:center;
+}
+
+.eyebrow {
+    color:var(--red);
+    font-weight:bold;
+    letter-spacing:3px;
+    font-size:11px;
+    margin-bottom:17px;
+}
+
+.hero h1 {
+    font-size:clamp(37px,6vw,61px);
+    letter-spacing:-2.5px;
+    line-height:1.08;
+    margin-bottom:17px;
+}
+
+.hero h1 span {
+    color:var(--red);
+}
+
+.hero p {
+    color:var(--muted);
+    line-height:1.8;
+    max-width:570px;
+    margin:auto;
+    font-size:14px;
+}
+
+/* PROGRESS */
+
+.progress-area {
+    max-width:650px;
+    margin:35px auto 0;
+}
+
+.progress-labels {
+    display:flex;
+    justify-content:space-between;
+    color:var(--muted);
+    font-size:11px;
+    margin-bottom:10px;
+}
+
+.progress-track {
+    height:5px;
+    border-radius:20px;
+    background:var(--panel2);
+    overflow:hidden;
+}
+
+.progress-fill {
+    width:0%;
+    height:100%;
+    background:var(--red);
+    border-radius:20px;
+    transition:width .3s;
+}
+
+/* FORM WRAPPER */
+
+.form-layout {
+    display:grid;
+    grid-template-columns:1fr 310px;
+    gap:22px;
+    align-items:start;
+    padding-bottom:80px;
+}
+
+.form-card,
+.side-card {
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:19px;
+}
+
+.form-card {
+    padding:35px;
+}
+
+.section-heading {
+    display:flex;
+    align-items:center;
+    gap:13px;
+    margin-bottom:25px;
+}
+
+.section-number {
+    width:38px;
+    height:38px;
+    border-radius:11px;
+    display:grid;
+    place-items:center;
+    color:var(--red);
+    background:rgba(255,64,87,.12);
+    font-weight:bold;
+}
+
+.section-heading h2 {
+    font-size:19px;
+    margin-bottom:5px;
+}
+
+.section-heading p {
+    font-size:12px;
+    color:var(--muted);
+}
+
+.form-section {
+    margin-bottom:35px;
+}
+
+.form-section + .form-section {
+    border-top:1px solid var(--border);
+    padding-top:30px;
+}
+
+.field-grid {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:19px;
+}
+
+.field {
+    margin-bottom:19px;
+}
+
+.field label {
+    display:block;
+    font-size:12px;
+    font-weight:bold;
+    margin-bottom:9px;
+}
+
+.required {
+    color:var(--red);
+}
+
+.field input,
+.field select {
+    width:100%;
+    padding:14px 15px;
+    background:var(--input);
+    color:var(--text);
+    border:1px solid var(--border);
+    border-radius:10px;
+    outline:none;
+    transition:.2s;
+    font-size:13px;
+}
+
+.field input:focus,
+.field select:focus {
+    border-color:var(--red);
+    box-shadow:0 0 0 3px rgba(255,64,87,.09);
+}
+
+.field input::placeholder {
+    color:var(--muted);
+}
+
+.field select:disabled {
+    opacity:.5;
+    cursor:not-allowed;
+}
+
+.hint {
+    font-size:10px;
+    color:var(--muted);
+    margin-top:7px;
+    line-height:1.5;
+}
+
+/* BLOOD GROUP SELECTOR */
+
+.blood-grid {
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:11px;
+}
+
+.blood-option {
+    position:relative;
+}
+
+.blood-option input {
+    position:absolute;
+    opacity:0;
+    pointer-events:none;
+}
+
+.blood-option label {
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    min-height:88px;
+    border:1px solid var(--border);
+    border-radius:12px;
+    background:var(--input);
+    cursor:pointer;
+    transition:.2s;
+}
+
+.blood-symbol {
+    font-size:22px;
+    font-weight:900;
+    color:var(--red);
+}
+
+.blood-caption {
+    color:var(--muted);
+    font-size:10px;
+}
+
+.blood-option input:checked + label {
+    border-color:var(--red);
+    background:rgba(255,64,87,.12);
+    box-shadow:0 0 0 2px rgba(255,64,87,.12);
+}
+
+.blood-option label:hover {
+    border-color:var(--red);
+    transform:translateY(-3px);
+}
+
+/* GENDER */
+
+.gender-options {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+}
+
+.gender-option {
+    position:relative;
+}
+
+.gender-option input {
+    position:absolute;
+    opacity:0;
+}
+
+.gender-option label {
+    display:block;
+    text-align:center;
+    padding:14px;
+    border:1px solid var(--border);
+    border-radius:10px;
+    background:var(--input);
+    cursor:pointer;
+    font-size:13px;
+    transition:.2s;
+}
+
+.gender-option input:checked + label {
+    border-color:var(--red);
+    background:rgba(255,64,87,.12);
+    color:var(--red);
+}
+
+/* SUBMIT */
+
+.submit-area {
+    border-top:1px solid var(--border);
+    padding-top:25px;
+}
+
+.privacy-check {
+    display:flex;
+    align-items:flex-start;
+    gap:10px;
+    color:var(--muted);
+    font-size:11px;
+    line-height:1.6;
+    margin-bottom:20px;
+}
+
+.privacy-check input {
+    accent-color:var(--red);
+    margin-top:2px;
+}
+
+.submit-button {
+    width:100%;
+    border:none;
+    padding:17px;
+    border-radius:11px;
+    background:var(--red);
+    color:white;
+    font-weight:bold;
+    font-size:14px;
+    cursor:pointer;
+    transition:.25s;
+}
+
+.submit-button:hover {
+    transform:translateY(-3px);
+    box-shadow:0 10px 30px rgba(255,64,87,.2);
+}
+
+.submit-button:active {
+    transform:scale(.99);
+}
+
+/* SIDEBAR */
+
+.sidebar {
+    display:flex;
+    flex-direction:column;
+    gap:16px;
+    position:sticky;
+    top:100px;
+}
+
+.side-card {
+    padding:23px;
+}
+
+.preview-top {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:20px;
+}
+
+.preview-top h3 {
+    font-size:15px;
+}
+
+.live-indicator {
+    font-size:10px;
+    color:var(--green);
+}
+
+.preview-profile {
+    text-align:center;
+    padding:22px 10px;
+    background:var(--panel2);
+    border-radius:13px;
+}
+
+.preview-blood {
+    width:72px;
+    height:72px;
+    border-radius:20px;
+    background:rgba(255,64,87,.13);
+    color:var(--red);
+    display:grid;
+    place-items:center;
+    font-size:25px;
+    font-weight:900;
+    margin:0 auto 14px;
+}
+
+.preview-name {
+    font-size:17px;
+    font-weight:bold;
+    margin-bottom:6px;
+    overflow-wrap:anywhere;
+}
+
+.preview-location {
+    color:var(--muted);
+    font-size:11px;
+}
+
+.preview-divider {
+    height:1px;
+    background:var(--border);
+    margin:18px 0;
+}
+
+.preview-detail {
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+    margin-bottom:13px;
+    font-size:11px;
+}
+
+.preview-detail span {
+    color:var(--muted);
+}
+
+.preview-detail strong {
+    text-align:right;
+    overflow-wrap:anywhere;
+}
+
+.info-card h3 {
+    font-size:14px;
+    margin-bottom:14px;
+}
+
+.info-item {
+    display:flex;
+    align-items:flex-start;
+    gap:11px;
+    margin-bottom:15px;
+}
+
+.info-icon {
+    color:var(--red);
+    font-size:17px;
+}
+
+.info-item strong {
+    display:block;
+    font-size:11px;
+    margin-bottom:4px;
+}
+
+.info-item p {
+    color:var(--muted);
+    font-size:10px;
+    line-height:1.6;
+}
+
+.disclaimer {
+    padding:14px;
+    border-radius:10px;
+    border:1px solid rgba(255,64,87,.2);
+    background:rgba(255,64,87,.06);
+    color:var(--muted);
+    font-size:10px;
+    line-height:1.7;
+}
+
+/* FLASH MESSAGES */
+
+.flash {
+    padding:14px 17px;
+    border-radius:10px;
+    margin-bottom:20px;
+    background:rgba(101,214,162,.1);
+    border:1px solid rgba(101,214,162,.3);
+    color:var(--green);
+    font-size:13px;
+}
+
+/* FOOTER */
+
+footer {
+    border-top:1px solid var(--border);
+    padding:27px 7%;
+    text-align:center;
+    color:var(--muted);
+    font-size:11px;
+}
+
+@media(max-width:850px) {
+    .form-layout {
+        grid-template-columns:1fr;
+    }
+
+    .sidebar {
+        position:static;
+        display:grid;
+        grid-template-columns:1fr 1fr;
+    }
+}
+
+@media(max-width:600px) {
+    nav {
+        flex-wrap:wrap;
+        justify-content:center;
+    }
+
+    .nav-links {
+        order:3;
+        width:100%;
+        justify-content:center;
+        flex-wrap:wrap;
+        gap:15px;
+    }
+
+    .hero {
+        padding-top:45px;
+    }
+
+    .form-card {
+        padding:22px 17px;
+    }
+
+    .field-grid {
+        grid-template-columns:1fr;
+        gap:0;
+    }
+
+    .blood-grid {
+        grid-template-columns:repeat(4,1fr);
+        gap:7px;
+    }
+
+    .blood-option label {
+        min-height:75px;
+    }
+
+    .sidebar {
+        grid-template-columns:1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="page-background">
+    <div class="glow one"></div>
+    <div class="glow two"></div>
+</div>
+
+<nav>
+    <a href="{{ url_for('home') }}" class="logo">
+        ROKTO<span>SETU.</span>
+    </a>
+
+    <div class="nav-links">
+        <a href="{{ url_for('home') }}">Home</a>
+        <a href="{{ url_for('find') }}">Find Donors</a>
+        <a href="{{ url_for('donors') }}">Directory</a>
+        <a href="{{ url_for('register') }}" class="active">Register</a>
+    </div>
+
+    <button class="theme-toggle" id="theme-toggle">
+        ☀ Light Mode
+    </button>
+</nav>
+
+<main class="container">
+
+    <section class="hero">
+        <div class="eyebrow">JOIN THE ROKTO SETU NETWORK</div>
+
+        <h1>
+            Be someone's<br>
+            <span>reason for hope.</span>
+        </h1>
+
+        <p>
+            Join a growing community of registered blood donors across
+            Bangladesh. Your registration can help someone discover a
+            potential donor when they need one.
+        </p>
+
+        <div class="progress-area">
+            <div class="progress-labels">
+                <span>REGISTRATION PROGRESS</span>
+                <span id="progress-text">0% COMPLETE</span>
+            </div>
+
+            <div class="progress-track">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+        </div>
+    </section>
+
+    <div class="form-layout">
+
+        <section class="form-card">
+
+            {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="flash">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <form
+                method="POST"
+                action="{{ url_for('register') }}"
+                id="registration-form"
+            >
+
+                <!-- PERSONAL INFORMATION -->
+
+                <section class="form-section">
+
+                    <div class="section-heading">
+                        <div class="section-number">01</div>
+                        <div>
+                            <h2>Personal information</h2>
+                            <p>Tell us a little about yourself.</p>
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label for="name">
+                            Full name <span class="required">*</span>
+                        </label>
+
+                        <input
+                            type="text"
+                            id="name"
+                            name="name"
+                            placeholder="Enter your full name"
+                            required
+                            minlength="2"
+                            autocomplete="name"
+                        >
+                    </div>
+
+                    <div class="field-grid">
+
+                        <div class="field">
+                            <label for="phone">
+                                Phone number <span class="required">*</span>
+                            </label>
+
+                            <input
+                                type="tel"
+                                id="phone"
+                                name="phone"
+                                placeholder="01XXXXXXXXX"
+                                required
+                                autocomplete="tel"
+                            >
+
+                            <p class="hint">
+                                Enter a contact number you can be reached on.
+                            </p>
+                        </div>
+
+                        <div class="field">
+                            <label>
+                                Gender <span class="required">*</span>
+                            </label>
+
+                            <div class="gender-options">
+
+                                <div class="gender-option">
+                                    <input
+                                        type="radio"
+                                        id="male"
+                                        name="gender"
+                                        value="Male"
+                                        required
+                                    >
+                                    <label for="male">Male</label>
+                                </div>
+
+                                <div class="gender-option">
+                                    <input
+                                        type="radio"
+                                        id="female"
+                                        name="gender"
+                                        value="Female"
+                                    >
+                                    <label for="female">Female</label>
+                                </div>
+
+                            </div>
+                        </div>
+
+                    </div>
+
+                </section>
+
+                <!-- BLOOD GROUP -->
+
+                <section class="form-section">
+
+                    <div class="section-heading">
+                        <div class="section-number">02</div>
+                        <div>
+                            <h2>Blood group</h2>
+                            <p>Select your blood group carefully.</p>
+                        </div>
+                    </div>
+
+                    <div class="blood-grid">
+
+                        {% for group in blood_groups %}
+                        <div class="blood-option">
+                            <input
+                                type="radio"
+                                id="blood-{{ loop.index }}"
+                                name="blood_group"
+                                value="{{ group }}"
+                                required
+                            >
+
+                            <label for="blood-{{ loop.index }}">
+                                <span class="blood-symbol">{{ group }}</span>
+                                <span class="blood-caption">BLOOD TYPE</span>
+                            </label>
+                        </div>
+                        {% endfor %}
+
+                    </div>
+
+                </section>
+
+                <!-- LOCATION -->
+
+                <section class="form-section">
+
+                    <div class="section-heading">
+                        <div class="section-number">03</div>
+                        <div>
+                            <h2>Your location</h2>
+                            <p>Help people identify your general location.</p>
+                        </div>
+                    </div>
+
+                    <div class="field-grid">
+
+                        <div class="field">
+                            <label for="division">
+                                Division <span class="required">*</span>
+                            </label>
+
+                            <select id="division" name="division" required>
+                                <option value="">Select division</option>
+
+                                {% for division in divisions.keys() %}
+                                    <option value="{{ division }}">
+                                        {{ division }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="field">
+                            <label for="district">
+                                District <span class="required">*</span>
+                            </label>
+
+                            <select id="district" name="district" required disabled>
+                                <option value="">Select division first</option>
+                            </select>
+                        </div>
+
+                    </div>
+
+                </section>
+
+                <!-- DONATION HISTORY -->
+
+                <section class="form-section">
+
+                    <div class="section-heading">
+                        <div class="section-number">04</div>
+                        <div>
+                            <h2>Donation history</h2>
+                            <p>Help us understand your previous donation history.</p>
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label for="last_donation">
+                            Last blood donation date
+                        </label>
+
+                        <input
+                            type="date"
+                            id="last_donation"
+                            name="last_donation"
+                        >
+
+                        <p class="hint">
+                            Leave this blank if you have never donated blood.
+                        </p>
+                    </div>
+
+                </section>
+
+                <!-- SUBMIT -->
+
+                <div class="submit-area">
+
+                    <label class="privacy-check">
+                        <input type="checkbox" id="consent" required>
+
+                        <span>
+                            I confirm that the information provided is accurate
+                            and understand that registration does not guarantee
+                            donor eligibility or availability.
+                        </span>
+                    </label>
+
+                    <button type="submit" class="submit-button">
+                        COMPLETE REGISTRATION →
+                    </button>
+
+                    <p class="hint" style="text-align:center;margin-top:13px;">
+                        Please ensure your information is accurate before submitting.
+                    </p>
+
+                </div>
+
+            </form>
+
+        </section>
+
+        <!-- SIDEBAR -->
+
+        <aside class="sidebar">
+
+            <div class="side-card">
+
+                <div class="preview-top">
+                    <h3>Registration preview</h3>
+                    <span class="live-indicator">● LIVE</span>
+                </div>
+
+                <div class="preview-profile">
+
+                    <div class="preview-blood" id="preview-blood">
+                        ?
+                    </div>
+
+                    <div class="preview-name" id="preview-name">
+                        Your name
+                    </div>
+
+                    <div class="preview-location" id="preview-location">
+                        Your location
+                    </div>
+
+                </div>
+
+                <div class="preview-divider"></div>
+
+                <div class="preview-detail">
+                    <span>Blood group</span>
+                    <strong id="preview-group">Not selected</strong>
+                </div>
+
+                <div class="preview-detail">
+                    <span>Division</span>
+                    <strong id="preview-division">Not selected</strong>
+                </div>
+
+                <div class="preview-detail">
+                    <span>District</span>
+                    <strong id="preview-district">Not selected</strong>
+                </div>
+
+                <div class="preview-detail">
+                    <span>Profile status</span>
+                    <strong style="color:var(--green)">Pending submission</strong>
+                </div>
+
+            </div>
+
+            <div class="side-card info-card">
+
+                <h3>Before you register</h3>
+
+                <div class="info-item">
+                    <span class="info-icon">✦</span>
+                    <div>
+                        <strong>Accurate information</strong>
+                        <p>Use your correct contact details and blood group.</p>
+                    </div>
+                </div>
+
+                <div class="info-item">
+                    <span class="info-icon">✦</span>
+                    <div>
+                        <strong>Keep your profile updated</strong>
+                        <p>Make sure your contact and location details remain current.</p>
+                    </div>
+                </div>
+
+                <div class="info-item">
+                    <span class="info-icon">✦</span>
+                    <div>
+                        <strong>Donation eligibility</strong>
+                        <p>Healthcare professionals must assess your eligibility before donation.</p>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="disclaimer">
+                <strong>Important notice</strong><br>
+                Rokto Setu is a prototype platform. Registration is not
+                medical clearance, and donor availability must be confirmed
+                directly. Your contact information should only be shared
+                with appropriate consent.
+            </div>
+
+        </aside>
+
+    </div>
+
+</main>
+
+<footer>
+    © 2026 Rokto Setu · Connecting donors, supporting communities.
+</footer>
+
+<script>
+
+// DARK AND LIGHT MODE
+
+const themeToggle = document.getElementById("theme-toggle");
+
+if (localStorage.getItem("rokto-theme") === "light") {
+    document.body.classList.add("light");
+}
+
+function updateThemeButton() {
+    themeToggle.textContent =
+        document.body.classList.contains("light")
+        ? "☾ Dark Mode"
+        : "☀ Light Mode";
+}
+
+updateThemeButton();
+
+themeToggle.addEventListener("click", () => {
+    document.body.classList.toggle("light");
+
+    localStorage.setItem(
+        "rokto-theme",
+        document.body.classList.contains("light") ? "light" : "dark"
+    );
+
+    updateThemeButton();
+});
+
+
+// DIVISION AND DISTRICT DROPDOWN
+
+const divisions = {{ divisions | tojson }};
+const divisionSelect = document.getElementById("division");
+const districtSelect = document.getElementById("district");
+
+divisionSelect.addEventListener("change", function() {
+
+    const selectedDivision = this.value;
+
+    districtSelect.innerHTML =
+        '<option value="">Select district</option>';
+
+    if (!selectedDivision || !divisions[selectedDivision]) {
+        districtSelect.disabled = true;
+        return;
+    }
+
+    districtSelect.disabled = false;
+
+    divisions[selectedDivision].forEach(district => {
+
+        const option = document.createElement("option");
+
+        option.value = district;
+        option.textContent = district;
+
+        districtSelect.appendChild(option);
+
+    });
+
+    updatePreview();
+});
+
+
+// LIVE PROFILE PREVIEW
+
+const nameInput = document.getElementById("name");
+
+nameInput.addEventListener("input", updatePreview);
+
+document.querySelectorAll('input[name="blood_group"]').forEach(input => {
+    input.addEventListener("change", updatePreview);
+});
+
+divisionSelect.addEventListener("change", updatePreview);
+districtSelect.addEventListener("change", updatePreview);
+
+function updatePreview() {
+
+    const name = nameInput.value.trim();
+    const blood = document.querySelector(
+        'input[name="blood_group"]:checked'
+    );
+
+    const division = divisionSelect.value;
+    const district = districtSelect.value;
+
+    document.getElementById("preview-name").textContent =
+        name || "Your name";
+
+    document.getElementById("preview-blood").textContent =
+        blood ? blood.value : "?";
+
+    document.getElementById("preview-group").textContent =
+        blood ? blood.value : "Not selected";
+
+    document.getElementById("preview-division").textContent =
+        division || "Not selected";
+
+    document.getElementById("preview-district").textContent =
+        district || "Not selected";
+
+    document.getElementById("preview-location").textContent =
+        district && division
+        ? district + ", " + division
+        : "Your location";
+}
+
+
+// REGISTRATION PROGRESS
+
+const form = document.getElementById("registration-form");
+const progressFill = document.getElementById("progress-fill");
+const progressText = document.getElementById("progress-text");
+
+function updateProgress() {
+
+    const requiredFields = [
+        document.getElementById("name"),
+        document.getElementById("phone"),
+        document.getElementById("division"),
+        document.getElementById("district")
+    ];
+
+    const completedFields = requiredFields.filter(field =>
+        field.value.trim() !== ""
+    ).length;
+
+    const gender = document.querySelector(
+        'input[name="gender"]:checked'
+    );
+
+    const blood = document.querySelector(
+        'input[name="blood_group"]:checked'
+    );
+
+    const consent = document.getElementById("consent").checked;
+
+    const total = 7;
+
+    const completed =
+        completedFields +
+        (gender ? 1 : 0) +
+        (blood ? 1 : 0) +
+        (consent ? 1 : 0);
+
+    const percentage = Math.round((completed / total) * 100);
+
+    progressFill.style.width = percentage + "%";
+    progressText.textContent = percentage + "% COMPLETE";
+}
+
+form.addEventListener("input", updateProgress);
+form.addEventListener("change", updateProgress);
+
+
+// DATE VALIDATION
+
+const dateInput = document.getElementById("last_donation");
+
+const today = new Date();
+const localToday = new Date(
+    today.getTime() - today.getTimezoneOffset() * 60000
+).toISOString().split("T")[0];
+
+dateInput.max = localToday;
+
+dateInput.addEventListener("change", function() {
+    if (this.value && this.value > localToday) {
+        this.setCustomValidity("Donation date cannot be in the future.");
+    } else {
+        this.setCustomValidity("");
+    }
+});
+
+updatePreview();
+updateProgress();
+
+</script>
+
+</body>
+</html>
