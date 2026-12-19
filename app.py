@@ -77,7 +77,8 @@ def register():
                     gender=request.form["gender"],
                     district=request.form["district"],
                     last_donation=request.form.get("last_donation") or None,
-                    share_phone=request.form.get("share_phone") == "yes"
+                    share_phone=request.form.get("share_phone") == "yes",
+                    deletion_password=request.form.get("deletion_password")
                 )
             finally:
                 conn.close()
@@ -93,6 +94,40 @@ def register():
         blood_groups=logic.BLOOD_GROUPS,
         divisions=logic.DIVISIONS
     )
+
+
+@app.route("/delete-profile", methods=["GET", "POST"])
+def delete_profile():
+    if request.method == "POST":
+        phone = request.form.get("phone", "")
+        password = request.form.get("deletion_password", "")
+
+        conn = get_connection()
+
+        try:
+            deleted = logic.delete_donor_by_phone_and_password(
+                conn,
+                phone,
+                password
+            )
+        except ValueError:
+            deleted = False
+        finally:
+            conn.close()
+
+        if deleted:
+            flash(
+                "Your donor profile has been permanently deleted.",
+                "success"
+            )
+            return redirect(url_for("home"))
+
+        flash(
+            "The details could not be verified. Please check your information.",
+            "danger"
+        )
+
+    return render_template("delete.html")
 
 
 @app.route("/donors")
