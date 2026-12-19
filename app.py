@@ -12,7 +12,7 @@ app = Flask(
     static_url_path="/static"
 )
 
-app.secret_key = os.environ.get("SECRET_KEY", "development-only-key")
+app.secret_key = os.environ.get("SECRET_KEY", "rokto-setu-development-key")
 
 
 def get_connection():
@@ -26,27 +26,34 @@ def home():
         donors = logic.all_donors(conn)
     finally:
         conn.close()
+
     return render_template("index.html", donors=donors)
 
 
 @app.route("/find", methods=["GET", "POST"])
 def find():
     results = []
+
     if request.method == "POST":
         blood_needed = request.form.get("blood_group") or None
         district = request.form.get("district") or None
+        exact_only = False
+        include_ineligible = False
+
         if blood_needed:
             conn = get_connection()
+
             try:
                 results = logic.find_donors(
                     conn,
                     blood_needed=blood_needed,
                     district=district,
-                    exact_only=False,
-                    include_ineligible=False
+                    exact_only=exact_only,
+                    include_ineligible=include_ineligible
                 )
             finally:
                 conn.close()
+
     return render_template(
         "find.html",
         results=results,
@@ -60,6 +67,7 @@ def register():
     if request.method == "POST":
         try:
             conn = get_connection()
+
             try:
                 logic.add_donor(
                     conn,
@@ -68,13 +76,15 @@ def register():
                     blood_group=request.form["blood_group"],
                     gender=request.form["gender"],
                     district=request.form["district"],
-                    last_donation=request.form.get("last_donation") or None
+                    last_donation=request.form.get("last_donation") or None,
+                    share_phone=request.form.get("share_phone") == "yes"
                 )
             finally:
                 conn.close()
 
             flash("Your donor registration was successful!", "success")
             return redirect(url_for("home"))
+
         except Exception as error:
             flash(f"Registration failed: {error}", "danger")
 
@@ -88,10 +98,12 @@ def register():
 @app.route("/donors")
 def donors():
     conn = get_connection()
+
     try:
         all_donors = logic.all_donors(conn)
     finally:
         conn.close()
+
     return render_template(
         "donors.html",
         donors=all_donors,
@@ -106,5 +118,4 @@ def centres():
 
 
 if __name__ == "__main__":
-    app.run(debug=False, port=5001)
-
+    app.run(debug=True, port=5001)
