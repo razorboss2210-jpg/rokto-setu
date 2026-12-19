@@ -1,20 +1,19 @@
-
+```python
 """
 Core logic for Rokto Setu: blood donor finder for Bangladesh.
-
-No user-interface code lives here, so everything can be tested on its own.
 """
 
 import re
 import sqlite3
 from datetime import date, datetime, timedelta
 from pathlib import Path
+from werkzeug.security import generate_password_hash, check_password_hash
 
 DB_PATH = Path(__file__).with_name("donors.db")
 
 BLOOD_GROUPS = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"]
 
-# Recipient group -> donor groups that can safely give to them (red cell compatibility).
+# Recipient group -> donor groups that can safely give to them.
 CAN_RECEIVE_FROM = {
     "A+": ["A+", "A-", "O+", "O-"],
     "A-": ["A-", "O-"],
@@ -26,7 +25,6 @@ CAN_RECEIVE_FROM = {
     "O-": ["O-"],
 }
 
-# Minimum days between whole-blood donations.
 MIN_DAYS_BETWEEN_DONATIONS = {"Male": 90, "Female": 120}
 
 DIVISIONS = {
@@ -118,6 +116,19 @@ def parse_date(text: str):
     )
 
 
+def hash_deletion_password(password):
+    """Validate and securely hash a donor's deletion password."""
+
+    password = password or ""
+
+    if len(password) < 8:
+        raise ValueError(
+            "Your deletion password must be at least 8 characters long."
+        )
+
+    return generate_password_hash(password)
+
+
 # ---------- database ----------
 
 def connect(path=DB_PATH):
@@ -134,12 +145,12 @@ def connect(path=DB_PATH):
             district TEXT NOT NULL,
             phone TEXT NOT NULL UNIQUE,
             last_donation TEXT,
-            share_phone INTEGER NOT NULL DEFAULT 0
+            share_phone INTEGER NOT NULL DEFAULT 0,
+            deletion_password_hash TEXT
         )
         """
     )
 
-    # Migration: safely add the consent column to existing databases.
     columns = {
         row["name"]
         for row in conn.execute("PRAGMA table_info(donors)")
@@ -150,10 +161,16 @@ def connect(path=DB_PATH):
             "ALTER TABLE donors ADD COLUMN share_phone INTEGER NOT NULL DEFAULT 0"
         )
 
-    conn.commit()
+    if "deletion_password_hash" not in columns:
+        conn.execute(
+            "ALTER TABLE donors ADD COLUMN deletion_password_hash TEXT"
+        )
 
+    conn.commit()
     return conn
 
+
+# ---------- donor registration ----------
 
 def add_donor(
     conn,
@@ -163,7 +180,8 @@ def add_donor(
     district,
     phone,
     last_donation=None,
-    share_phone=False
+    share_phone=False,
+    deletion_password=None
 ):
     name = (name or "").strip()
 
@@ -184,8 +202,13 @@ def add_donor(
     if isinstance(last_donation, str):
         last_donation = parse_date(last_donation)
 
-    # Phone sharing is disabled unless the donor explicitly agrees.
     share_phone = 1 if share_phone is True else 0
+
+    password_hash = (
+        hash_deletion_password(deletion_password)
+        if deletion_password
+        else None
+    )
 
     try:
         cur = conn.execute(
@@ -197,9 +220,10 @@ def add_donor(
                 district,
                 phone,
                 last_donation,
-                share_phone
+                share_phone,
+                deletion_password_hash
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 name,
@@ -208,7 +232,8 @@ def add_donor(
                 district,
                 phone,
                 last_donation.isoformat() if last_donation else None,
-                share_phone
+                share_phone,
+                password_hash
             )
         )
 
@@ -218,14 +243,57 @@ def add_donor(
         )
 
     conn.commit()
-
     return cur.lastrowid
 
 
+# ---------- profile deletion ----------
+
+def delete_donor_by_phone_and_password(conn, phone, password):
+    """
+    Delete a donor only when their registered phone and
+    deletion password match.
+    """
+
+    phone = normalize_phone(phone)
+
+    row = conn.execute(
+        """
+        SELECT id, deletion_password_hash
+        FROM donors
+        WHERE phone = ?
+        """,
+        (phone,)
+    ).fetchone()
+
+    if not row or not row["deletion_password_hash"]:
+        return False
+
+    if not check_password_hash(
+        row["deletion_password_hash"],
+        password or ""
+    ):
+        return False
+
+    conn.execute(
+        "DELETE FROM donors WHERE id = ?",
+        (row["id"],)
+    )
+
+    conn.commit()
+    return True
+
+
 def delete_donor(conn, donor_id):
-    conn.execute("DELETE FROM donors WHERE id = ?", (donor_id,))
+    """Administrative deletion by donor ID."""
+
+    conn.execute(
+        "DELETE FROM donors WHERE id = ?",
+        (donor_id,)
+    )
     conn.commit()
 
+
+# ---------- donation records ----------
 
 def mark_donated(conn, donor_id, when=None):
     conn.execute(
@@ -234,6 +302,8 @@ def mark_donated(conn, donor_id, when=None):
     )
     conn.commit()
 
+
+# ---------- donor lists ----------
 
 def all_donors(conn):
     return [
@@ -291,7 +361,6 @@ def find_donors(
     ]
 
     division = DISTRICT_TO_DIVISION.get(district)
-
     results = []
 
     for donor in rows:
@@ -324,14 +393,12 @@ def find_donors(
         )
 
     results.sort(key=key)
-
     return results
 
 
 # ---------- demo data ----------
 
 SAMPLE_DONORS = [
-    # Fictional people and fictional numbers, for demonstration only.
     ("Demo Donor 1", "O+", "Male", "Dhaka", "01711000001", "2026-05-01"),
     ("Demo Donor 2", "A+", "Female", "Dhaka", "01811000002", "2026-11-20"),
     ("Demo Donor 3", "B+", "Male", "Chattogram", "01911000003", None),
@@ -357,3 +424,4 @@ def load_sample_data(conn):
             )
         except ValueError:
             pass
+```
