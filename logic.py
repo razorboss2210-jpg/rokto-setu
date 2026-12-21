@@ -292,19 +292,36 @@ def find_donors(conn, blood_needed, district=None, exact_only=False,
 
 # ---------- demo data ----------
 
+# Fictional donors, for demonstration only.
+MALE_NAMES = [
+    "Arif Hossain", "Tanvir Ahmed", "Sakib Rahman", "Nayeem Islam",
+    "Rafi Chowdhury", "Imran Kabir", "Fahim Sarker", "Mehedi Hasan",
+    "Shuvo Das", "Rakib Uddin", "Asif Mahmud", "Sabbir Khan",
+    "Jubayer Alam", "Tareq Aziz", "Nafis Iqbal",
+]
+
+FEMALE_NAMES = [
+    "Nusrat Jahan", "Sadia Afrin", "Tasnim Akter", "Farzana Haque",
+    "Mim Sultana", "Sharmin Nahar", "Jannatul Ferdous", "Ritu Saha",
+    "Sumaiya Karim", "Anika Tabassum", "Lamia Noor", "Fariha Zaman",
+    "Ishrat Binte Ali", "Maliha Rahman", "Puja Roy",
+]
+
+
 def build_sample_donors():
     """30 fictional donors for testing."""
     districts = [group[0] for group in DIVISIONS.values()]
     donors = []
 
     for i in range(30):
+        male = i % 2 == 0
         donors.append((
-            f"Test Donor {i + 1:02d}",
+            (MALE_NAMES if male else FEMALE_NAMES)[i // 2],
             BLOOD_GROUPS[i % 8],
-            "Male" if i % 2 == 0 else "Female",
+            "Male" if male else "Female",
             districts[(i + i // 8) % 8],
-            f"017000000{i + 1:02d}",
-            None,
+            f"010000000{i + 1:02d}",   # 010 is a dummy prefix
+            1 if i % 4 < 2 else 0,     # consent to show number
         ))
 
     return donors
@@ -314,8 +331,12 @@ SAMPLE_DONORS = build_sample_donors()
 
 
 def load_sample_data(conn):
-    for name, bg, gender, district, phone, last in SAMPLE_DONORS:
-        try:
-            add_donor(conn, name, bg, gender, district, phone, last)
-        except ValueError:
-            pass
+    conn.executemany(
+        """
+        INSERT OR IGNORE INTO donors
+            (name, blood_group, gender, district, phone, share_phone)
+        VALUES (?, ?, ?, ?, ?, ?)
+        """,
+        SAMPLE_DONORS
+    )
+    conn.commit()
