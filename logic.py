@@ -1,18 +1,19 @@
-
+"""
 Core logic for Rokto Setu: blood donor finder for Bangladesh.
+
+No user-interface code lives here, so everything can be tested on its own.
 """
 
 import re
 import sqlite3
 from datetime import date, datetime, timedelta
 from pathlib import Path
-from werkzeug.security import generate_password_hash, check_password_hash
 
 DB_PATH = Path(__file__).with_name("donors.db")
 
 BLOOD_GROUPS = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"]
 
-# Recipient group -> donor groups that can safely give to them.
+# Recipient group -> donor groups that can safely give to them (red cell compatibility).
 CAN_RECEIVE_FROM = {
     "A+": ["A+", "A-", "O+", "O-"],
     "A-": ["A-", "O-"],
@@ -24,6 +25,7 @@ CAN_RECEIVE_FROM = {
     "O-": ["O-"],
 }
 
+# Minimum days between whole-blood donations.
 MIN_DAYS_BETWEEN_DONATIONS = {"Male": 90, "Female": 120}
 
 DIVISIONS = {
@@ -75,7 +77,6 @@ _PHONE_RE = re.compile(r"^01[3-9]\d{8}$")
 
 def normalize_phone(raw: str) -> str:
     """Return an 11-digit Bangladeshi mobile number or raise ValueError."""
-
     digits = re.sub(r"[\s\-()]", "", raw or "")
 
     if digits.startswith("+880"):
@@ -93,7 +94,6 @@ def normalize_phone(raw: str) -> str:
 
 def parse_date(text: str):
     """Parse YYYY-MM-DD or DD/MM/YYYY. Blank means never donated."""
-
     text = (text or "").strip()
 
     if not text:
@@ -115,19 +115,6 @@ def parse_date(text: str):
     )
 
 
-def hash_deletion_password(password):
-    # Validate and securely hash a donor's deletion password.
-
-    password = password or ""
-
-    if len(password) < 8:
-        raise ValueError(
-            Your deletion password must be at least 8 characters long.
-        )
-
-    return generate_password_hash(password)
-
-
 # ---------- database ----------
 
 def connect(path=DB_PATH):
@@ -144,44 +131,30 @@ def connect(path=DB_PATH):
             district TEXT NOT NULL,
             phone TEXT NOT NULL UNIQUE,
             last_donation TEXT,
-            share_phone INTEGER NOT NULL DEFAULT 0,
-            deletion_password_hash TEXT
+            share_phone INTEGER NOT NULL DEFAULT 0
         )
         """
     )
 
-    columns = {
-        row["name"]
-        for row in conn.execute("PRAGMA table_info(donors)")
-    }
+    # Migration: safely add the consent column to existing databases.
+    columns = {row["name"] for row in conn.execute("PRAGMA table_info(donors)")}
 
     if "share_phone" not in columns:
         conn.execute(
             "ALTER TABLE donors ADD COLUMN share_phone INTEGER NOT NULL DEFAULT 0"
         )
 
-    if "deletion_password_hash" not in columns:
-        conn.execute(
-            "ALTER TABLE donors ADD COLUMN deletion_password_hash TEXT"
-        )
-
     conn.commit()
+
+    # Reload the sample donors if the database is empty (e.g. after a restart).
+    if conn.execute("SELECT COUNT(*) FROM donors").fetchone()[0] == 0:
+        load_sample_data(conn)
+
     return conn
 
 
-# ---------- donor registration ----------
-
-def add_donor(
-    conn,
-    name,
-    blood_group,
-    gender,
-    district,
-    phone,
-    last_donation=None,
-    share_phone=False,
-    deletion_password=None
-):
+def add_donor(conn, name, blood_group, gender, district, phone,
+              last_donation=None, share_phone=False):
     name = (name or "").strip()
 
     if len(name) < 2:
@@ -201,28 +174,17 @@ def add_donor(
     if isinstance(last_donation, str):
         last_donation = parse_date(last_donation)
 
+    # Phone sharing is disabled unless the donor explicitly agrees.
     share_phone = 1 if share_phone is True else 0
-
-    password_hash = (
-        hash_deletion_password(deletion_password)
-        if deletion_password
-        else None
-    )
 
     try:
         cur = conn.execute(
             """
             INSERT INTO donors (
-                name,
-                blood_group,
-                gender,
-                district,
-                phone,
-                last_donation,
-                share_phone,
-                deletion_password_hash
+                name, blood_group, gender, district,
+                phone, last_donation, share_phone
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 name,
@@ -231,68 +193,20 @@ def add_donor(
                 district,
                 phone,
                 last_donation.isoformat() if last_donation else None,
-                share_phone,
-                password_hash
+                share_phone
             )
         )
-
     except sqlite3.IntegrityError:
-        raise ValueError(
-            "A donor with this phone number is already registered."
-        )
+        raise ValueError("A donor with this phone number is already registered.")
 
     conn.commit()
     return cur.lastrowid
 
 
-# ---------- profile deletion ----------
-
-def delete_donor_by_phone_and_password(conn, phone, password):
-    """
-    Delete a donor only when their registered phone and
-    deletion password match.
-    """
-
-    phone = normalize_phone(phone)
-
-    row = conn.execute(
-        """
-        SELECT id, deletion_password_hash
-        FROM donors
-        WHERE phone = ?
-        """,
-        (phone,)
-    ).fetchone()
-
-    if not row or not row["deletion_password_hash"]:
-        return False
-
-    if not check_password_hash(
-        row["deletion_password_hash"],
-        password or ""
-    ):
-        return False
-
-    conn.execute(
-        "DELETE FROM donors WHERE id = ?",
-        (row["id"],)
-    )
-
-    conn.commit()
-    return True
-
-
 def delete_donor(conn, donor_id):
-    """Administrative deletion by donor ID."""
-
-    conn.execute(
-        "DELETE FROM donors WHERE id = ?",
-        (donor_id,)
-    )
+    conn.execute("DELETE FROM donors WHERE id = ?", (donor_id,))
     conn.commit()
 
-
-# ---------- donation records ----------
 
 def mark_donated(conn, donor_id, when=None):
     conn.execute(
@@ -302,53 +216,32 @@ def mark_donated(conn, donor_id, when=None):
     conn.commit()
 
 
-# ---------- donor lists ----------
-
 def all_donors(conn):
-    return [
-        dict(row)
-        for row in conn.execute("SELECT * FROM donors ORDER BY name")
-    ]
+    return [dict(row) for row in conn.execute("SELECT * FROM donors ORDER BY name")]
 
 
 # ---------- matching ----------
 
 def days_until_eligible(donor, today=None):
     """Return 0 if eligible now, otherwise the number of days to wait."""
-
     today = today or date.today()
 
     if not donor["last_donation"]:
         return 0
 
     last = date.fromisoformat(donor["last_donation"])
-
-    ready = last + timedelta(
-        days=MIN_DAYS_BETWEEN_DONATIONS[donor["gender"]]
-    )
+    ready = last + timedelta(days=MIN_DAYS_BETWEEN_DONATIONS[donor["gender"]])
 
     return max(0, (ready - today).days)
 
 
-def find_donors(
-    conn,
-    blood_needed,
-    district=None,
-    exact_only=False,
-    include_ineligible=False,
-    today=None
-):
+def find_donors(conn, blood_needed, district=None, exact_only=False,
+                include_ineligible=False, today=None):
     """Return matching donors, best first."""
-
     if blood_needed not in BLOOD_GROUPS:
         raise ValueError("Choose the blood group that is needed.")
 
-    groups = (
-        [blood_needed]
-        if exact_only
-        else CAN_RECEIVE_FROM[blood_needed]
-    )
-
+    groups = [blood_needed] if exact_only else CAN_RECEIVE_FROM[blood_needed]
     marks = ",".join("?" * len(groups))
 
     rows = [
@@ -363,15 +256,17 @@ def find_donors(
     results = []
 
     for donor in rows:
+        # Only show donors from the chosen district.
+        if district and donor["district"] != district:
+            continue
+
         wait = days_until_eligible(donor, today)
 
         if wait > 0 and not include_ineligible:
             continue
 
         donor["wait_days"] = wait
-        donor["same_district"] = (
-            bool(district) and donor["district"] == district
-        )
+        donor["same_district"] = bool(district) and donor["district"] == district
         donor["same_division"] = (
             bool(division)
             and DISTRICT_TO_DIVISION[donor["district"]] == division
@@ -397,30 +292,30 @@ def find_donors(
 
 # ---------- demo data ----------
 
-SAMPLE_DONORS = [
-    ("Demo Donor 1", "O+", "Male", "Dhaka", "01711000001", "2026-05-01"),
-    ("Demo Donor 2", "A+", "Female", "Dhaka", "01811000002", "2026-11-20"),
-    ("Demo Donor 3", "B+", "Male", "Chattogram", "01911000003", None),
-    ("Demo Donor 4", "O-", "Male", "Sylhet", "01611000004", "2026-03-15"),
-    ("Demo Donor 5", "AB+", "Female", "Rajshahi", "01511000005", "2026-06-10"),
-    ("Demo Donor 6", "A-", "Male", "Gazipur", "01311000006", "2026-07-02"),
-    ("Demo Donor 7", "B-", "Female", "Khulna", "01411000007", None),
-    ("Demo Donor 8", "O+", "Female", "Narayanganj", "01722000008", "2026-04-12"),
-]
+def build_sample_donors():
+    """30 fictional donors for testing."""
+    districts = [group[0] for group in DIVISIONS.values()]
+    donors = []
+
+    for i in range(30):
+        donors.append((
+            f"Test Donor {i + 1:02d}",
+            BLOOD_GROUPS[i % 8],
+            "Male" if i % 2 == 0 else "Female",
+            districts[(i + i // 8) % 8],
+            f"017000000{i + 1:02d}",
+            None,
+        ))
+
+    return donors
+
+
+SAMPLE_DONORS = build_sample_donors()
 
 
 def load_sample_data(conn):
     for name, bg, gender, district, phone, last in SAMPLE_DONORS:
         try:
-            add_donor(
-                conn,
-                name,
-                bg,
-                gender,
-                district,
-                phone,
-                last
-            )
+            add_donor(conn, name, bg, gender, district, phone, last)
         except ValueError:
             pass
-```
