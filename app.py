@@ -1,4 +1,3 @@
-
 from flask import Flask, render_template, request, redirect, url_for, flash
 import logic
 import os
@@ -13,6 +12,16 @@ app = Flask(
 )
 
 app.secret_key = os.environ.get("SECRET_KEY", "rokto-setu-development-key")
+
+# Check each centre on an official source before publishing.
+CENTRES = [
+    {"name": "Quantum Blood Lab", "division": "Dhaka",
+     "address": "31/V Shilpacharya Zainul Abedin Sarak, Shantinagar, Dhaka 1217"},
+    {"name": "Bangladesh Red Crescent Blood Centre", "division": "Dhaka",
+     "address": "7/5 Aurangzeb Road, Mohammadpur, Dhaka"},
+    {"name": "Sandhani, Dhaka Medical College Unit", "division": "Dhaka",
+     "address": "Dhaka Medical College, Dhaka"},
+]
 
 
 def get_connection():
@@ -37,19 +46,14 @@ def find():
     if request.method == "POST":
         blood_needed = request.form.get("blood_group") or None
         district = request.form.get("district") or None
-        exact_only = False
-        include_ineligible = False
 
         if blood_needed:
             conn = get_connection()
-
             try:
                 results = logic.find_donors(
                     conn,
                     blood_needed=blood_needed,
-                    district=district,
-                    exact_only=exact_only,
-                    include_ineligible=include_ineligible
+                    district=district
                 )
             finally:
                 conn.close()
@@ -67,7 +71,6 @@ def register():
     if request.method == "POST":
         try:
             conn = get_connection()
-
             try:
                 logic.add_donor(
                     conn,
@@ -101,14 +104,11 @@ def delete_profile():
     if request.method == "POST":
         phone = request.form.get("phone", "")
         password = request.form.get("deletion_password", "")
-
         conn = get_connection()
 
         try:
             deleted = logic.delete_donor_by_phone_and_password(
-                conn,
-                phone,
-                password
+                conn, phone, password
             )
         except ValueError:
             deleted = False
@@ -116,16 +116,11 @@ def delete_profile():
             conn.close()
 
         if deleted:
-            flash(
-                "Your donor profile has been permanently deleted.",
-                "success"
-            )
+            flash("Your donor profile has been permanently deleted.", "success")
             return redirect(url_for("home"))
 
-        flash(
-            "The details could not be verified. Please check your information.",
-            "danger"
-        )
+        flash("The details could not be verified. Please check your information.",
+              "danger")
 
     return render_template("delete.html")
 
@@ -133,7 +128,6 @@ def delete_profile():
 @app.route("/donors")
 def donors():
     conn = get_connection()
-
     try:
         all_donors = logic.all_donors(conn)
     finally:
@@ -143,13 +137,13 @@ def donors():
         "donors.html",
         donors=all_donors,
         blood_groups=logic.BLOOD_GROUPS,
-        divisions={}
+        divisions=logic.DIVISIONS
     )
 
 
 @app.route("/centres")
 def centres():
-    return render_template("centres.html")
+    return render_template("centres.html", centres=CENTRES)
 
 
 if __name__ == "__main__":
