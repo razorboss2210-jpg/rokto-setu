@@ -129,6 +129,11 @@ def donors():
     finally:
         conn.close()
 
+    # Add each donor's division so the division filter can match it.
+    for donor in all_donors:
+        donor["division"] = logic.DISTRICT_TO_DIVISION.get(donor["district"])
+        donor.pop("deletion_hash", None)  # never send this to the page
+
     return render_template(
         "donors.html",
         donors=all_donors,
