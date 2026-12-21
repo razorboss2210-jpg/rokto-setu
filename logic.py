@@ -9,6 +9,8 @@ import sqlite3
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
+from werkzeug.security import generate_password_hash, check_password_hash
+
 DB_PATH = Path(__file__).with_name("donors.db")
 
 BLOOD_GROUPS = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"]
@@ -131,18 +133,22 @@ def connect(path=DB_PATH):
             district TEXT NOT NULL,
             phone TEXT NOT NULL UNIQUE,
             last_donation TEXT,
-            share_phone INTEGER NOT NULL DEFAULT 0
+            share_phone INTEGER NOT NULL DEFAULT 0,
+            deletion_hash TEXT
         )
         """
     )
 
-    # Migration: safely add the consent column to existing databases.
+    # Migration: safely add newer columns to existing databases.
     columns = {row["name"] for row in conn.execute("PRAGMA table_info(donors)")}
 
     if "share_phone" not in columns:
         conn.execute(
             "ALTER TABLE donors ADD COLUMN share_phone INTEGER NOT NULL DEFAULT 0"
         )
+
+    if "deletion_hash" not in columns:
+        conn.execute("ALTER TABLE donors ADD COLUMN deletion_hash TEXT")
 
     conn.commit()
 
@@ -154,7 +160,7 @@ def connect(path=DB_PATH):
 
 
 def add_donor(conn, name, blood_group, gender, district, phone,
-              last_donation=None, share_phone=False):
+              last_donation=None, share_phone=False, deletion_password=None):
     name = (name or "").strip()
 
     if len(name) < 2:
@@ -199,6 +205,12 @@ def add_donor(conn, name, blood_group, gender, district, phone,
     except sqlite3.IntegrityError:
         raise ValueError("A donor with this phone number is already registered.")
 
+    if deletion_password:
+        conn.execute(
+            "UPDATE donors SET deletion_hash = ? WHERE id = ?",
+            (generate_password_hash(deletion_password), cur.lastrowid)
+        )
+
     conn.commit()
     return cur.lastrowid
 
@@ -206,6 +218,23 @@ def add_donor(conn, name, blood_group, gender, district, phone,
 def delete_donor(conn, donor_id):
     conn.execute("DELETE FROM donors WHERE id = ?", (donor_id,))
     conn.commit()
+
+
+def delete_donor_by_phone_and_password(conn, phone, password):
+    """Delete a profile only if the phone and password both match."""
+    row = conn.execute(
+        "SELECT id, deletion_hash FROM donors WHERE phone = ?",
+        (normalize_phone(phone),)
+    ).fetchone()
+
+    if not row or not row["deletion_hash"]:
+        return False
+
+    if not check_password_hash(row["deletion_hash"], password):
+        return False
+
+    delete_donor(conn, row["id"])
+    return True
 
 
 def mark_donated(conn, donor_id, when=None):
