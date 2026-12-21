@@ -13,7 +13,6 @@ app = Flask(
 
 app.secret_key = os.environ.get("SECRET_KEY", "rokto-setu-development-key")
 
-# Check each centre on an official source before publishing.
 CENTRES = [
     {"name": "Quantum Blood Lab", "division": "Dhaka",
      "address": "31/V Shilpacharya Zainul Abedin Sarak, Shantinagar, Dhaka 1217"},
@@ -35,7 +34,6 @@ def home():
         donors = logic.all_donors(conn)
     finally:
         conn.close()
-
     return render_template("index.html", donors=donors)
 
 
@@ -51,9 +49,7 @@ def find():
             conn = get_connection()
             try:
                 results = logic.find_donors(
-                    conn,
-                    blood_needed=blood_needed,
-                    district=district
+                    conn, blood_needed=blood_needed, district=district
                 )
             finally:
                 conn.close()
